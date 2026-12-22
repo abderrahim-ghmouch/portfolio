@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --color-bg: #111111;
+  --color-surface: #181818;
+  --color-fg: #f3f0ec;
+  --color-fg-muted: #b5b0a8;
+  --color-accent: #ffe0c2;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: rgba(255, 224, 194, 0.25);
+    color: var(--color-fg);
+  }
+}
