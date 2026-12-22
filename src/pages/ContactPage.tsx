@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Github, Linkedin, Send } from 'lucide-react';
-import { motion } from 'motion/react';
+import { EntranceItem, getEntranceDelay } from '../components/Entrance';
+import { RichText } from '../components/Mark';
 import { profile } from '../data/profile';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 const inputClasses =
-  'w-full rounded-lg border border-white/10 bg-[#181818] px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted/60 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25 sm:text-[15px]';
+  'w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25 sm:text-[15px]';
 
 export function ContactPage() {
   const [status, setStatus] = useState<FormStatus>('idle');
@@ -59,25 +60,39 @@ export function ContactPage() {
     }
   };
 
+  const totalItems = 7;
+
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      aria-labelledby="contact-heading"
-      className="space-y-6"
-    >
+    <section aria-labelledby="contact-heading" className="space-y-6">
       <div className="space-y-2">
-        <h2 id="contact-heading" className="text-xl font-bold text-fg">
+        <EntranceItem
+          as="h2"
+          id="contact-heading"
+          index={0}
+          total={totalItems}
+          className="text-xl font-bold text-fg"
+        >
           {profile.sections.contact}
-        </h2>
-        <p className="text-[15px] leading-relaxed text-fg/85 sm:text-base">
-          {profile.contact.intro}
-        </p>
+        </EntranceItem>
+        <EntranceItem
+          as="p"
+          index={1}
+          total={totalItems}
+          className="text-[15px] leading-relaxed text-fg/85 sm:text-base"
+        >
+          <RichText
+            text={profile.contact.intro}
+            appearDelay={getEntranceDelay(1, totalItems) + 0.52}
+          />
+        </EntranceItem>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <EntranceItem
+          index={2}
+          total={totalItems}
+          className="grid gap-4 sm:grid-cols-2"
+        >
           <div className="space-y-1.5">
             <label htmlFor="name" className="block text-sm text-fg/90">
               Name
@@ -107,9 +122,9 @@ export function ContactPage() {
               className={inputClasses}
             />
           </div>
-        </div>
+        </EntranceItem>
 
-        <div className="space-y-1.5">
+        <EntranceItem index={3} total={totalItems} className="space-y-1.5">
           <label htmlFor="company" className="block text-sm text-fg/90">
             Company
           </label>
@@ -121,9 +136,9 @@ export function ContactPage() {
             placeholder="Your company (optional)"
             className={inputClasses}
           />
-        </div>
+        </EntranceItem>
 
-        <div className="space-y-1.5">
+        <EntranceItem index={4} total={totalItems} className="space-y-1.5">
           <label htmlFor="message" className="block text-sm text-fg/90">
             Message
           </label>
@@ -135,16 +150,18 @@ export function ContactPage() {
             placeholder="Write your message..."
             className={`${inputClasses} resize-y`}
           />
-        </div>
+        </EntranceItem>
 
-        <button
-          type="submit"
-          disabled={status === 'submitting'}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-[#111] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Send className="h-4 w-4" strokeWidth={2} />
-          {status === 'submitting' ? 'Sending...' : 'Send Message'}
-        </button>
+        <EntranceItem index={5} total={totalItems}>
+          <button
+            type="submit"
+            disabled={status === 'submitting'}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" strokeWidth={2} />
+            {status === 'submitting' ? 'Sending...' : 'Send Message'}
+          </button>
+        </EntranceItem>
 
         {status === 'success' && (
           <p role="status" className="text-sm text-accent">
@@ -152,20 +169,24 @@ export function ContactPage() {
           </p>
         )}
         {status === 'error' && (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-fg/80">
             {errorMessage}
           </p>
         )}
       </form>
 
-      <div className="flex items-center justify-center gap-4 pt-2">
+      <EntranceItem
+        index={6}
+        total={totalItems}
+        className="flex items-center justify-center gap-4 pt-2"
+      >
         <a
           href={profile.contact.socials.linkedin}
           target="_blank"
           rel="noreferrer"
           aria-label="LinkedIn"
           title="LinkedIn"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#181818] text-fg/80 transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-fg/80 transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           <Linkedin className="h-[18px] w-[18px]" strokeWidth={1.75} />
         </a>
@@ -175,11 +196,11 @@ export function ContactPage() {
           rel="noreferrer"
           aria-label="GitHub"
           title="GitHub"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#181818] text-fg/80 transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-fg/80 transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           <Github className="h-[18px] w-[18px]" strokeWidth={1.75} />
         </a>
-      </div>
-    </motion.section>
+      </EntranceItem>
+    </section>
   );
 }

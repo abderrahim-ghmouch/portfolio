@@ -26,9 +26,23 @@ export interface ProjectItem {
 
 export interface WorkItem {
   company: string;
+  logo?: string;
   role: string;
   period: string;
+  note?: string;
   bullets: string[];
+}
+
+export interface TimelineItem {
+  year: string;
+  title: string;
+  place: string;
+  lines: string[];
+  logo?: string;
+  logoUrl?: string;
+  logoDarkBg?: boolean;
+  note?: string;
+  isNext?: boolean;
 }
 
 export interface Profile {
@@ -37,6 +51,7 @@ export interface Profile {
   homeUrl: string;
   pageTitle: string;
   home: {
+    avatar?: string;
     intro: string;
     highlight: string;
   };
@@ -53,6 +68,7 @@ export interface Profile {
   stack: StackCategory[];
   projects: ProjectItem[];
   work: WorkItem[];
+  timeline: TimelineItem[];
   contact: {
     intro: string;
     formspreeEndpoint: string;
@@ -69,10 +85,10 @@ export const profile: Profile = {
   homeUrl: "/",
   pageTitle: "About",
   home: {
+    avatar: "/avatar.png",
     intro:
-      "Replace this short intro with a sentence or two about what you build and what excites you.",
-    highlight:
-      "Use the navigation pill to explore my projects, story, experience, and contact details.",
+      "I build fast, thoughtful **web apps** designed to ==feel alive==.",
+    highlight: "",
   },
   sections: {
     about: "About Me",
@@ -83,25 +99,25 @@ export const profile: Profile = {
     contact: "Contact",
   },
   about: [
-    "Replace this paragraph with how you got started in software and what drew you to building on the web.",
-    "Replace this paragraph with what you have built—products, systems, or projects you are proud of.",
-    "Replace this paragraph with your hobbies, interests outside of code, and what you enjoy learning.",
+    "Replace this paragraph with how you got started in software and what drew you to **building on the web**.",
+    "Replace this paragraph with what you have built—==products, systems, or projects== you are proud of.",
+    "Replace this paragraph with your hobbies, interests outside of code, and what you enjoy ((learning)).",
   ],
   specs: [
-    { label: "Location", value: "Casablanca,Morocco" },
-    { label: "Languages", value: "french,english,arabic,javascript" },
-    { label: "Education", value: "self taught" },
+    { label: "Location", value: "**Casablanca,Morocco**" },
+    { label: "Languages", value: "french,english,arabic," },
+    { label: "Education", value: "==self taught==" },
   ],
   stack: [
     {
       category: "Frontend",
       items: [
-        "ReactJs",
+        "**ReactJs**",
         "NextJs",
         "VueJs",
         "tailwindCss",
         "Javascript",
-        "typescript",
+        "==typescript==",
       ],
     },
     {
@@ -114,7 +130,7 @@ export const profile: Profile = {
     },
     {
       category: "Tools",
-      items: ["Item 1", "Item 2", "Item 3"],
+      items: ["", "Item 2", "Item 3"],
     },
   ],
   projects: [
@@ -124,14 +140,11 @@ export const profile: Profile = {
       description:
         "Short description of what this project does and why you built it.",
       icon: "rocket",
-      gradient: "linear-gradient(135deg, #3b261b 0%, #6e3b23 55%, #2a1a14 100%)",
+      gradient:
+        "linear-gradient(135deg, #1a1a1a 0%, #343434 55%, #121212 100%)",
       about:
         "Replace this with a fuller story about the problem, your approach, and what makes this project interesting.",
-      features: [
-        "Key feature one",
-        "Key feature two",
-        "Key feature three",
-      ],
+      features: ["Key feature one", "Key feature two", "Key feature three"],
       url: "https://example.com",
       year: "2026",
       users: "1,200+",
@@ -143,14 +156,11 @@ export const profile: Profile = {
       description:
         "Short description of another product or tool you are proud of shipping.",
       icon: "layers",
-      gradient: "linear-gradient(135deg, #16302b 0%, #24574d 55%, #122421 100%)",
+      gradient:
+        "linear-gradient(135deg, #222222 0%, #444444 55%, #161616 100%)",
       about:
         "Replace this with details about how you designed and shipped this product.",
-      features: [
-        "Key feature one",
-        "Key feature two",
-        "Key feature three",
-      ],
+      features: ["Key feature one", "Key feature two", "Key feature three"],
       url: "https://example.com",
       year: "2025",
       users: "500+",
@@ -162,47 +172,101 @@ export const profile: Profile = {
       description:
         "Short description of a third project, experiment, or open-source library.",
       icon: "sparkles",
-      gradient: "linear-gradient(135deg, #25203b 0%, #443873 55%, #1b1829 100%)",
+      gradient:
+        "linear-gradient(135deg, #141414 0%, #2a2a2a 55%, #0c0c0c 100%)",
       about:
         "Replace this with what inspired this project and what you learned while building it.",
-      features: [
-        "Key feature one",
-        "Key feature two",
-      ],
+      features: ["Key feature one", "Key feature two"],
       url: "",
-      year: "2024",
+      year: "2026",
       users: "",
       tech: ["Vue.js", "Laravel", "MongoDB"],
     },
   ],
   work: [
     {
-      company: "Company Name",
+      company: "GrandeCharte.Inc",
+      logo: "/logos/grande-charte.png",
       role: "Your Role",
-      period: "2024 — Present",
+      period: "2026",
+      note: "Shipping fast, clean UI every week.",
       bullets: [
-        "Describe a key feature or system you built and its impact.",
-        "Mention technologies, architecture choices, or performance wins.",
-        "Include collaboration, mentoring, or delivery highlights.",
+        "Describe a **key feature or system** you built and its impact.",
+        "Mention technologies, architecture choices, or ==performance wins==.",
+        "Include ((collaboration)), mentoring, or delivery highlights.",
       ],
     },
     {
       company: "Previous Company",
       role: "Previous Role",
       period: "2022 — 2024",
+      note: "Learned scaling real production apps.",
       bullets: [
         "Describe what you shipped and the problems you solved.",
         "Mention measurable results or team improvements.",
       ],
     },
   ],
+  timeline: [
+    {
+      year: "20XX",
+      title: "Bac",
+      place: "High School Name",
+      lines: [
+        "Completed my baccalaureate and started exploring computer science.",
+      ],
+    },
+    {
+      year: "20XX — 20XX",
+      title: "YouCode 1st year",
+      place: "YouCode",
+      logo: "/logos/youcode.png",
+      logoDarkBg: true,
+      lines: [
+        "Learned web fundamentals, algorithms, and collaborative project workflows.",
+        "Built my first full-stack apps using HTML, CSS, JavaScript, and PHP.",
+      ],
+    },
+    {
+      year: "2026",
+      title: "Internship",
+      place: "GrandeCharte Inc.",
+      logo: "/logos/grande-charte.png",
+      logoUrl: "https://grandecharte.co/en",
+      note: "Shipping fast, clean UI every week.",
+      lines: [
+        "Built production web features alongside the engineering team.",
+        "Focused on clean interfaces, performance, and reliable APIs.",
+      ],
+    },
+    {
+      year: "20XX — 20XX",
+      title: "YouCode 2nd year",
+      place: "YouCode",
+      logo: "/logos/youcode.png",
+      logoDarkBg: true,
+      lines: [
+        "Going deeper into modern React, TypeScript, NestJS, and system design.",
+      ],
+    },
+    {
+      year: "Next",
+      title: "Next",
+      place: "Your Team",
+      note: "Ready for the next big build.",
+      lines: [
+        "Looking for my next role where I can ship thoughtful products and grow with a strong team.",
+      ],
+      isNext: true,
+    },
+  ],
   contact: {
     intro:
-      "Feel free to reach out for collaborations, questions, or just to say hello.",
+      "Feel free to reach out for **collaborations**, questions, or just to ==say hello==.",
     formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
     socials: {
-      linkedin: "https://linkedin.com/in/yourusername",
-      github: "https://github.com/yourusername",
+      linkedin: "https://www.linkedin.com/in/abderrahim-ghmouch-3a10aa228/",
+      github: "https://github.com/abderrahim-ghmouch",
     },
   },
 };

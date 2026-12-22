@@ -10,6 +10,12 @@ import {
   type MotionValue,
 } from 'motion/react';
 import { Link } from 'react-router-dom';
+import {
+  ENTRANCE_DURATION,
+  ENTRANCE_EASE,
+  EntranceItem,
+  getEntranceDelay,
+} from '../components/Entrance';
 import { profile, type ProjectIcon, type ProjectItem } from '../data/profile';
 
 const iconMap: Record<ProjectIcon, typeof Rocket> = {
@@ -22,12 +28,12 @@ const grainBackground =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 const NEW_PROJECT_GRADIENT =
-  'linear-gradient(135deg, #162844 0%, #1d4ed8 55%, #101d33 100%)';
+  'linear-gradient(135deg, #1c1c1c 0%, #383838 55%, #111111 100%)';
 
 const MAX_TILT = 5;
 
 const cardClasses =
-  'group relative block overflow-hidden rounded-2xl border border-white/10 p-5 transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111] sm:p-6';
+  'group relative block overflow-hidden rounded-2xl border border-border p-5 transition-colors hover:border-fg/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:p-6';
 
 function useCanHover() {
   const [canHover, setCanHover] = useState(false);
@@ -49,7 +55,11 @@ interface CardContentProps {
   darkenOpacity?: MotionValue<number>;
 }
 
-function CardContent({ project, isHovered = false, darkenOpacity }: CardContentProps) {
+function CardContent({
+  project,
+  isHovered = false,
+  darkenOpacity,
+}: CardContentProps) {
   const Icon = iconMap[project.icon] ?? Sparkles;
 
   return (
@@ -140,6 +150,8 @@ interface StackingSlotProps {
   gradient: string;
   index: number;
   total: number;
+  entranceIndex: number;
+  totalEntranceItems: number;
   progress: MotionValue<number>;
   canHover: boolean;
   children: (state: {
@@ -153,6 +165,8 @@ function StackingSlot({
   gradient,
   index,
   total,
+  entranceIndex,
+  totalEntranceItems,
   progress,
   canHover,
   children,
@@ -204,6 +218,9 @@ function StackingSlot({
     rawRotateY.set(0);
   };
 
+  const entranceDelay = getEntranceDelay(entranceIndex, totalEntranceItems);
+
+  // Sticky wrapper carries NO transforms
   return (
     <div
       className="sticky"
@@ -213,30 +230,39 @@ function StackingSlot({
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        style={{ scale: scrollScale, transformOrigin: 'center top' }}
+        initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          transitionEnd: { filter: 'none' },
+        }}
+        transition={{
+          duration: ENTRANCE_DURATION,
+          delay: entranceDelay,
+          ease: ENTRANCE_EASE,
+        }}
       >
-        <motion.div
-          onMouseEnter={handleMouseEnter}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          style={
-            canHover
-              ? {
-                  scale: hoverScale,
-                  rotateX,
-                  rotateY,
-                  transformPerspective: 900,
-                }
-              : undefined
-          }
-        >
-          <Link to={to} className={cardClasses} style={{ background: gradient }}>
-            {children({ isHovered, darkenOpacity })}
-          </Link>
+        <motion.div style={{ scale: scrollScale, transformOrigin: 'center top' }}>
+          <motion.div
+            onMouseEnter={handleMouseEnter}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            style={
+              canHover
+                ? {
+                    scale: hoverScale,
+                    rotateX,
+                    rotateY,
+                    transformPerspective: 900,
+                  }
+                : undefined
+            }
+          >
+            <Link to={to} className={cardClasses} style={{ background: gradient }}>
+              {children({ isHovered, darkenOpacity })}
+            </Link>
+          </motion.div>
         </motion.div>
       </motion.div>
     </div>
@@ -248,6 +274,7 @@ export function ProjectsPage() {
   const canHover = useCanHover();
   const stackRef = useRef<HTMLDivElement | null>(null);
   const totalCards = profile.projects.length + 1;
+  const totalEntranceItems = 1 + totalCards;
 
   const { scrollYProgress } = useScroll({
     target: stackRef,
@@ -289,36 +316,49 @@ export function ProjectsPage() {
 
   return (
     <section aria-labelledby="projects-heading" className="space-y-6">
-      <h2 id="projects-heading" className="text-xl font-bold text-fg">
+      <EntranceItem
+        as="h2"
+        id="projects-heading"
+        index={0}
+        total={totalEntranceItems}
+        className="text-xl font-bold text-fg"
+      >
         {profile.sections.projects}
-      </h2>
+      </EntranceItem>
 
       <div ref={stackRef} className="flex flex-col gap-20 pb-[42vh]">
-        {profile.projects.map((project, index) => (
-          <StackingSlot
-            key={project.slug}
-            to={`/projects/${project.slug}`}
-            gradient={project.gradient}
-            index={index}
-            total={totalCards}
-            progress={scrollYProgress}
-            canHover={canHover}
-          >
-            {({ isHovered, darkenOpacity }) => (
-              <CardContent
-                project={project}
-                isHovered={isHovered}
-                darkenOpacity={darkenOpacity}
-              />
-            )}
-          </StackingSlot>
-        ))}
+        {profile.projects.map((project, index) => {
+          const entranceIndex = index + 1;
+          return (
+            <StackingSlot
+              key={project.slug}
+              to={`/projects/${project.slug}`}
+              gradient={project.gradient}
+              index={index}
+              total={totalCards}
+              entranceIndex={entranceIndex}
+              totalEntranceItems={totalEntranceItems}
+              progress={scrollYProgress}
+              canHover={canHover}
+            >
+              {({ isHovered, darkenOpacity }) => (
+                <CardContent
+                  project={project}
+                  isHovered={isHovered}
+                  darkenOpacity={darkenOpacity}
+                />
+              )}
+            </StackingSlot>
+          );
+        })}
 
         <StackingSlot
           to="/contact"
           gradient={NEW_PROJECT_GRADIENT}
           index={profile.projects.length}
           total={totalCards}
+          entranceIndex={profile.projects.length + 1}
+          totalEntranceItems={totalEntranceItems}
           progress={scrollYProgress}
           canHover={canHover}
         >

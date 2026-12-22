@@ -9,8 +9,8 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { EntranceItem } from '../components/Entrance';
 import { profile, type ProjectIcon } from '../data/profile';
 
 const iconMap: Record<ProjectIcon, typeof Rocket> = {
@@ -47,42 +47,65 @@ export function ProjectDetailPage() {
   const liveUrl = project.url?.trim() || '';
   const year = project.year?.trim() || '';
   const users = project.users?.trim() || '';
-  const hasInfo = Boolean(liveUrl || year || users);
+  const infoCount =
+    (liveUrl ? 1 : 0) + (year ? 1 : 0) + (users ? 1 : 0);
+  const hasInfo = infoCount > 0;
   const hasRightColumn = hasInfo || tech.length > 0;
 
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-8"
-    >
-      <Link
-        to="/projects"
-        className="inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[#111]"
-      >
-        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-        Back to Projects
-      </Link>
+  const totalItems =
+    2 +
+    (aboutText ? 2 : 0) +
+    (features.length > 0 ? 1 + features.length : 0) +
+    (hasInfo ? 1 + infoCount : 0) +
+    (tech.length > 0 ? 2 : 0);
 
-      <div
-        className="relative overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-8"
-        style={{ background: project.gradient }}
-      >
+  let cursor = 0;
+  const backIdx = cursor++;
+  const bannerIdx = cursor++;
+  const aboutHeadingIdx = aboutText ? cursor++ : -1;
+  const aboutParaIdx = aboutText ? cursor++ : -1;
+  const featuresHeadingIdx = features.length > 0 ? cursor++ : -1;
+  const featuresStartIdx = cursor;
+  cursor += features.length;
+  const infoHeadingIdx = hasInfo ? cursor++ : -1;
+  const liveUrlIdx = liveUrl ? cursor++ : -1;
+  const yearIdx = year ? cursor++ : -1;
+  const usersIdx = users ? cursor++ : -1;
+  const techHeadingIdx = tech.length > 0 ? cursor++ : -1;
+  const techListIdx = tech.length > 0 ? cursor++ : -1;
+
+  return (
+    <article className="space-y-8">
+      <EntranceItem index={backIdx} total={totalItems}>
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          Back to Projects
+        </Link>
+      </EntranceItem>
+
+      <EntranceItem index={bannerIdx} total={totalItems}>
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.14] mix-blend-overlay"
-          style={{ backgroundImage: grainBackground }}
-        />
-        <div className="relative z-10 flex items-center gap-4 sm:gap-6">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/25 text-white sm:h-16 sm:w-16">
-            <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} />
+          className="relative overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-8"
+          style={{ background: project.gradient }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.14] mix-blend-overlay"
+            style={{ backgroundImage: grainBackground }}
+          />
+          <div className="relative z-10 flex items-center gap-4 sm:gap-6">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/25 text-white sm:h-16 sm:w-16">
+              <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} />
+            </div>
+            <h2 className="font-display text-2xl font-medium text-white sm:text-3xl">
+              {project.title}
+            </h2>
           </div>
-          <h2 className="font-display text-2xl font-medium text-white sm:text-3xl">
-            {project.title}
-          </h2>
         </div>
-      </div>
+      </EntranceItem>
 
       <div
         className={
@@ -94,33 +117,56 @@ export function ProjectDetailPage() {
         <div className="space-y-8">
           {aboutText && (
             <section aria-labelledby="detail-about-heading" className="space-y-3">
-              <h3 id="detail-about-heading" className="text-lg font-bold text-fg">
+              <EntranceItem
+                as="h3"
+                id="detail-about-heading"
+                index={aboutHeadingIdx}
+                total={totalItems}
+                className="text-lg font-bold text-fg"
+              >
                 About
-              </h3>
-              <p className="text-[15px] leading-relaxed text-fg/85 sm:text-base">
+              </EntranceItem>
+              <EntranceItem
+                as="p"
+                index={aboutParaIdx}
+                total={totalItems}
+                className="text-[15px] leading-relaxed text-fg/85 sm:text-base"
+              >
                 {aboutText}
-              </p>
+              </EntranceItem>
             </section>
           )}
 
           {features.length > 0 && (
             <section aria-labelledby="detail-features-heading" className="space-y-3">
-              <h3
+              <EntranceItem
+                as="h3"
                 id="detail-features-heading"
+                index={featuresHeadingIdx}
+                total={totalItems}
                 className="text-lg font-bold text-fg"
               >
                 Key Features
-              </h3>
+              </EntranceItem>
               <ul className="space-y-2.5 text-[15px] leading-relaxed text-fg/85 sm:text-base">
-                {features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2.5">
-                    <Check
-                      className="mt-1 h-4 w-4 shrink-0 text-accent"
-                      strokeWidth={2}
-                    />
-                    <span>{feature}</span>
-                  </li>
-                ))}
+                {features.map((feature, index) => {
+                  const itemIdx = featuresStartIdx + index;
+                  return (
+                    <EntranceItem
+                      key={index}
+                      as="li"
+                      index={itemIdx}
+                      total={totalItems}
+                      className="flex items-start gap-2.5"
+                    >
+                      <Check
+                        className="mt-1 h-4 w-4 shrink-0 text-accent"
+                        strokeWidth={2}
+                      />
+                      <span>{feature}</span>
+                    </EntranceItem>
+                  );
+                })}
               </ul>
             </section>
           )}
@@ -130,12 +176,18 @@ export function ProjectDetailPage() {
           <aside className="space-y-8">
             {hasInfo && (
               <section aria-labelledby="detail-info-heading" className="space-y-3">
-                <h3 id="detail-info-heading" className="text-lg font-bold text-fg">
+                <EntranceItem
+                  as="h3"
+                  id="detail-info-heading"
+                  index={infoHeadingIdx}
+                  total={totalItems}
+                  className="text-lg font-bold text-fg"
+                >
                   Info
-                </h3>
+                </EntranceItem>
                 <ul className="space-y-3 text-sm text-fg/85 sm:text-[15px]">
                   {liveUrl && (
-                    <li>
+                    <EntranceItem as="li" index={liveUrlIdx} total={totalItems}>
                       <a
                         href={liveUrl}
                         target="_blank"
@@ -145,25 +197,35 @@ export function ProjectDetailPage() {
                         Visit Live Site
                         <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                       </a>
-                    </li>
+                    </EntranceItem>
                   )}
                   {year && (
-                    <li className="flex items-center gap-2">
+                    <EntranceItem
+                      as="li"
+                      index={yearIdx}
+                      total={totalItems}
+                      className="flex items-center gap-2"
+                    >
                       <Calendar
                         className="h-4 w-4 shrink-0 text-fg-muted"
                         strokeWidth={1.75}
                       />
                       <span>{year}</span>
-                    </li>
+                    </EntranceItem>
                   )}
                   {users && (
-                    <li className="flex items-center gap-2">
+                    <EntranceItem
+                      as="li"
+                      index={usersIdx}
+                      total={totalItems}
+                      className="flex items-center gap-2"
+                    >
                       <Users
                         className="h-4 w-4 shrink-0 text-fg-muted"
                         strokeWidth={1.75}
                       />
                       <span>{users} users</span>
-                    </li>
+                    </EntranceItem>
                   )}
                 </ul>
               </section>
@@ -171,24 +233,32 @@ export function ProjectDetailPage() {
 
             {tech.length > 0 && (
               <section aria-labelledby="detail-tech-heading" className="space-y-3">
-                <h3 id="detail-tech-heading" className="text-lg font-bold text-fg">
+                <EntranceItem
+                  as="h3"
+                  id="detail-tech-heading"
+                  index={techHeadingIdx}
+                  total={totalItems}
+                  className="text-lg font-bold text-fg"
+                >
                   Tech
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {tech.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#111]"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                </EntranceItem>
+                <EntranceItem index={techListIdx} total={totalItems}>
+                  <ul className="flex flex-wrap gap-2">
+                    {tech.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-full bg-fg px-3 py-1 text-xs font-medium text-bg"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </EntranceItem>
               </section>
             )}
           </aside>
         )}
       </div>
-    </motion.article>
+    </article>
   );
 }
