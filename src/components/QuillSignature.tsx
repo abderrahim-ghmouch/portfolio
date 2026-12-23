@@ -21,9 +21,7 @@ interface StrokeSegment {
   end: number;
 }
 
-// Single-line cursive SVG strokes for "JavaScript" in a 220x46 viewBox.
-// Built as ordered polyline waypoints so each sub-segment gets calligraphic
-// thick downstrokes (dy > 0) and thin upstrokes (dy < 0).
+// Single-line cursive SVG strokes for "JavaScript" in a 182x46 viewBox.
 const RAW_STROKES: Array<Array<[number, number]>> = [
   // J
   [
@@ -156,9 +154,8 @@ function buildSegments(): StrokeSegment[] {
       const dx = x2 - x1;
       const dy = y2 - y1;
       const len = Math.max(0.5, Math.hypot(dx, dy));
-      // Downstrokes (dy > 0) are thicker; upstrokes (dy < 0) are thinner
       const dir = dy / len;
-      const width = dir > 0.15 ? 2.4 + dir * 1.15 : dir < -0.15 ? 1.15 : 1.7;
+      const width = dir > 0.15 ? 2.2 + dir * 0.9 : dir < -0.15 ? 1.45 : 1.85;
       raw.push({
         d: `M ${x1} ${y1} L ${x2} ${y2}`,
         x1,
@@ -181,7 +178,7 @@ function buildSegments(): StrokeSegment[] {
   });
 }
 
-function QuillSegment({
+function LaserSegment({
   seg,
   progress,
 }: {
@@ -213,20 +210,16 @@ export function QuillSignature() {
 
   const segments = useMemo(() => buildSegments(), []);
   const progress = useMotionValue(prefersReducedMotion ? 1 : 0);
-  const quillOpacity = useMotionValue(0);
-  const quillX = useMotionValue(RAW_STROKES[0][0][0]);
-  const quillY = useMotionValue(RAW_STROKES[0][0][1]);
-  const quillLift = useMotionValue(0);
-  const quillRotate = useMotionValue(35);
-  const quillCombinedY = useTransform(
-    [quillY, quillLift],
-    ([y, lift]) => (y as number) + (lift as number),
-  );
+  const laserOpacity = useMotionValue(0);
+  const laserX = useMotionValue(RAW_STROKES[0][0][0]);
+  const laserY = useMotionValue(RAW_STROKES[0][0][1]);
+  const sparkScale = useMotionValue(1);
+  const sparkRotate = useMotionValue(0);
 
   useEffect(() => {
     if (prefersReducedMotion) {
       progress.set(1);
-      quillOpacity.set(0);
+      laserOpacity.set(0);
       setDone(true);
       return;
     }
@@ -236,11 +229,11 @@ export function QuillSignature() {
     let cancelled = false;
 
     const run = async () => {
-      await animate(quillOpacity, 1, { duration: 0.14 });
+      await animate(laserOpacity, 1, { duration: 0.1 });
       if (cancelled) return;
 
       await animate(progress, 1, {
-        duration: 2,
+        duration: 2.1,
         ease: [0.25, 0.08, 0.25, 1],
         onUpdate: (latest) => {
           const seg =
@@ -250,17 +243,18 @@ export function QuillSignature() {
             seg.end > seg.start
               ? Math.max(0, Math.min(1, (latest - seg.start) / (seg.end - seg.start)))
               : 1;
-          quillX.set(seg.x1 + (seg.x2 - seg.x1) * t);
-          quillY.set(seg.y1 + (seg.y2 - seg.y1) * t);
-          quillRotate.set(35 + Math.sin(latest * Math.PI * 9) * 4);
+          laserX.set(seg.x1 + (seg.x2 - seg.x1) * t);
+          laserY.set(seg.y1 + (seg.y2 - seg.y1) * t);
+          sparkScale.set(0.8 + Math.abs(Math.sin(latest * 95)) * 0.55);
+          sparkRotate.set((latest * 720) % 360);
         },
       });
       if (cancelled) return;
 
-      await Promise.all([
-        animate(quillLift, -14, { duration: 0.35, ease: [0.23, 1, 0.32, 1] }),
-        animate(quillOpacity, 0, { duration: 0.35, ease: [0.23, 1, 0.32, 1] }),
-      ]);
+      await animate(laserOpacity, 0, {
+        duration: 0.22,
+        ease: [0.23, 1, 0.32, 1],
+      });
       if (!cancelled) setDone(true);
     };
 
@@ -271,14 +265,14 @@ export function QuillSignature() {
     };
   }, [
     isInView,
+    laserOpacity,
+    laserX,
+    laserY,
     prefersReducedMotion,
     progress,
-    quillLift,
-    quillOpacity,
-    quillRotate,
-    quillX,
-    quillY,
     segments,
+    sparkRotate,
+    sparkScale,
   ]);
 
   return (
@@ -302,42 +296,66 @@ export function QuillSignature() {
               />
             ))
           : segments.map((seg, idx) => (
-              <QuillSegment key={idx} seg={seg} progress={progress} />
+              <LaserSegment key={idx} seg={seg} progress={progress} />
             ))}
 
+        {/* Laser engraver beam + hot focal spark at (0, 0) */}
         {!prefersReducedMotion && !done && (
           <motion.g
             style={{
-              x: quillX,
-              y: quillCombinedY,
-              opacity: quillOpacity,
-              rotate: quillRotate,
-              transformOrigin: '0px 0px',
+              x: laserX,
+              y: laserY,
+              opacity: laserOpacity,
             }}
           >
-            {/* Feather quill pen with nib tip anchored at (0, 0) */}
+            {/* Outer glowing beam cone */}
             <path
-              d="M 0 0 L 2.2 -5.5 L -1.2 -5.2 Z"
-              fill="var(--quill-color)"
+              d="M -14 -56 L 0 0 L 14 -56 Z"
+              fill="#facc15"
+              fillOpacity="0.16"
             />
-            <path
-              d="M 0 0 L 1.5 -36"
-              stroke="var(--quill-color)"
-              strokeWidth="1.2"
+            {/* Mid laser beam */}
+            <line
+              x1="0"
+              y1="-56"
+              x2="0"
+              y2="0"
+              stroke="#facc15"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeOpacity="0.72"
+            />
+            {/* Razor-sharp hot white laser core */}
+            <line
+              x1="0"
+              y1="-56"
+              x2="0"
+              y2="0"
+              stroke="#ffffff"
+              strokeWidth="1.25"
               strokeLinecap="round"
             />
-            <path
-              d="M 0.8 -8 C 9 -16, 10 -29, 1.5 -38 C -4.5 -30, -5 -18, 0.8 -8 Z"
-              fill="var(--quill-color)"
-              fillOpacity="0.88"
-            />
-            <path
-              d="M 1.2 -14 L 5 -18 M 1.4 -21 L 5.8 -25 M 1.4 -28 L 4.5 -31"
-              stroke="var(--bg)"
-              strokeWidth="0.7"
-              strokeLinecap="round"
-              strokeOpacity="0.55"
-            />
+
+            {/* Radiating etching sparks around the burn point */}
+            <motion.g
+              style={{
+                scale: sparkScale,
+                rotate: sparkRotate,
+                transformOrigin: '0px 0px',
+              }}
+            >
+              <line x1="-8" y1="-2" x2="-3.5" y2="-1" stroke="#fef08a" strokeWidth="1" strokeLinecap="round" />
+              <line x1="3.5" y1="-1" x2="8.5" y2="-3.5" stroke="#fef08a" strokeWidth="1" strokeLinecap="round" />
+              <line x1="-5" y1="4.5" x2="-2.2" y2="2" stroke="#facc15" strokeWidth="1" strokeLinecap="round" />
+              <line x1="2.5" y1="2.2" x2="6" y2="5.5" stroke="#facc15" strokeWidth="1" strokeLinecap="round" />
+              <line x1="-3.5" y1="-7" x2="-1.2" y2="-3" stroke="#ffffff" strokeWidth="0.9" strokeLinecap="round" />
+              <line x1="4" y1="-6.5" x2="1.6" y2="-3" stroke="#fef9c3" strokeWidth="0.9" strokeLinecap="round" />
+            </motion.g>
+
+            {/* Glowing focal dot */}
+            <circle cx="0" cy="0" r="6" fill="#facc15" fillOpacity="0.45" />
+            <circle cx="0" cy="0" r="3.1" fill="#fef08a" />
+            <circle cx="0" cy="0" r="1.5" fill="#ffffff" />
           </motion.g>
         )}
       </svg>

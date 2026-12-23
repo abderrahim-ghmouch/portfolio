@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { JsWorkflowBg } from "./JsWorkflowBg";
 import { MuteButton } from "./MuteButton";
 import { PullCord } from "./PullCord";
 import { SideNav, type SectionId } from "./SideNav";
@@ -16,6 +17,7 @@ export function Layout({
 }: LayoutProps) {
   return (
     <div className="relative min-h-screen overflow-x-hidden text-fg">
+      <JsWorkflowBg />
       <div aria-hidden="true" className="paper-grain" />
       <div aria-hidden="true" className="lamp-glow" />
       <PullCord />

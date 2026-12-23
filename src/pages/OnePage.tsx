@@ -8,6 +8,7 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { Header } from "../components/Header";
+import { PageCircuitBus } from "../components/PageCircuitBus";
 import { navItems, type SectionId } from "../components/SideNav";
 import { profile } from "../data/profile";
 import { AboutPage } from "./AboutPage";
@@ -217,7 +218,7 @@ export function OnePage({
         aria-hidden={!isActive}
         style={{ width: "20%", flexShrink: 0 }}
         className={[
-          "px-6 sm:px-10 lg:px-16 xl:px-20",
+          "relative z-10 px-6 sm:px-10 lg:px-16 xl:px-20",
           isPagedDesktop
             ? "flex h-full items-center justify-center overflow-hidden pb-20 pt-1"
             : "min-h-full overflow-y-auto pb-28 pt-2",
@@ -244,9 +245,10 @@ export function OnePage({
       {/* Horizontal pager viewport */}
       <div className="relative min-h-0 flex-1 overflow-x-hidden">
         <div
-          className={
-            isPagedDesktop ? "flex h-full" : "flex min-h-[calc(100dvh-100px)]"
-          }
+          className={[
+            "relative",
+            isPagedDesktop ? "flex h-full" : "flex min-h-[calc(100dvh-100px)]",
+          ].join(" ")}
           style={{
             width: "500%",
             transform: `translate3d(-${activeIndex * 20}%, 0, 0)`,
@@ -256,6 +258,8 @@ export function OnePage({
             willChange: "transform",
           }}
         >
+          {/* Continuous yellow PCB circuit schema passing through all 5 pages */}
+          <PageCircuitBus />
           {renderSlide("home", <HomePage />, "max-w-[1720px]")}
           {renderSlide("projects", <ProjectsPage />, "max-w-[1720px]")}
           {renderSlide("about", <AboutPage />, "max-w-[1720px]")}

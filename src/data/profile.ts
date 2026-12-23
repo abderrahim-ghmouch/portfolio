@@ -15,6 +15,7 @@ export interface ProjectItem {
   title: string;
   description: string;
   icon: ProjectIcon;
+  image?: string;
   gradient: string;
   about?: string;
   features?: string[];
