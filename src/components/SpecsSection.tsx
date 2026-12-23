@@ -1,6 +1,7 @@
 import type { SpecItem } from '../data/profile';
 import { EntranceItem, getEntranceDelay } from './Entrance';
 import { RichText } from './Mark';
+import { MarkerText } from './MarkerText';
 import { QuillSignature } from './QuillSignature';
 
 interface SpecsSectionProps {
@@ -25,7 +26,9 @@ export function SpecsSection({
         total={totalItems}
         className="text-xl font-bold text-fg"
       >
-        {heading}
+        <MarkerText color="#eab308" delay={getEntranceDelay(startIndex, totalItems) + 0.25} tilt="down">
+          {heading}
+        </MarkerText>
       </EntranceItem>
       <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-fg/90 marker:text-fg/60 sm:text-base">
         {specs.map((spec, index) => {

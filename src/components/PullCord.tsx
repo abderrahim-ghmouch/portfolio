@@ -1,30 +1,25 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { playThunder } from '../utils/soundManager';
 
 type Theme = 'light' | 'dark';
 
-const POINT_COUNT = 14;
-const SEGMENT_LENGTH = 10.5;
-const GRAVITY = 0.08;
-const DAMPING = 0.89;
-const CONSTRAINT_ITERS = 3;
-const CONSTRAINT_STIFFNESS = 0.62;
-const PULL_THRESHOLD = 30;
-const CLICK_MOVE_TOLERANCE = 6;
-const KNOB_RADIUS = 10.5;
-const BEAD_RADIUS = 3.6;
-const CANVAS_WIDTH = 280;
-const CANVAS_HEIGHT = 340;
-const ANCHOR_X = CANVAS_WIDTH - 48;
-const ANCHOR_Y = 0;
+const SIZE = 112;
+const MARGIN = 8;
+const DRAG_CLICK_THRESHOLD = 8;
+const FRICTION = 0.965;
+const BOUNCE = 0.72;
 
-interface VerletPoint {
-  x: number;
-  y: number;
-  px: number;
-  py: number;
-  mass: number;
-  pinned?: boolean;
-}
+const Mjolnir3D = lazy(() =>
+  import('./Mjolnir3D').then((m) => ({ default: m.Mjolnir3D })),
+);
 
 function getCurrentTheme(): Theme {
   if (typeof document === 'undefined') return 'dark';
@@ -42,49 +37,157 @@ function applyTheme(next: Theme) {
   }
 }
 
-function createPoints(): VerletPoint[] {
-  return Array.from({ length: POINT_COUNT }, (_, i) => {
-    const x = ANCHOR_X;
-    const y = ANCHOR_Y + i * SEGMENT_LENGTH;
-    return {
-      x,
-      y,
-      px: x,
-      py: y,
-      mass: i === POINT_COUNT - 1 ? 3.2 : 1,
-      pinned: i === 0,
-    };
-  });
+function getInitialPos() {
+  if (typeof window === 'undefined') return { x: 0, y: MARGIN };
+  return {
+    x: Math.max(MARGIN, window.innerWidth - SIZE - 16),
+    y: MARGIN,
+  };
 }
 
 export function PullCord() {
   const [theme, setTheme] = useState<Theme>(getCurrentTheme);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const pointsRef = useRef<VerletPoint[]>(createPoints());
+  const [striking, setStriking] = useState(false);
 
-  const dragRef = useRef<{
-    active: boolean;
-    pointerId: number | null;
-    startClientX: number;
-    startClientY: number;
-    startKnobY: number;
-    toggled: boolean;
-    moved: boolean;
-  }>({
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const strikeTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const posRef = useRef(getInitialPos());
+  const velRef = useRef({ vx: 0, vy: 0 });
+  const dragRef = useRef({
     active: false,
-    pointerId: null,
-    startClientX: 0,
-    startClientY: 0,
-    startKnobY: 0,
-    toggled: false,
+    pointerId: -1,
+    offsetX: 0,
+    offsetY: 0,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastTime: 0,
     moved: false,
   });
 
-  const themeRef = useRef<Theme>(theme);
-  themeRef.current = theme;
+  const applyPos = useCallback((x: number, y: number) => {
+    const el = buttonRef.current;
+    if (!el) return;
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+  }, []);
 
-  const toggleThemeFromKnob = (clientX: number, clientY: number) => {
+  const triggerStrikeFlash = useCallback((duration = 540, soundIntensity = 1) => {
+    playThunder(soundIntensity);
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    setStriking(true);
+    if (strikeTimerRef.current !== null) {
+      window.clearTimeout(strikeTimerRef.current);
+    }
+    strikeTimerRef.current = window.setTimeout(() => {
+      setStriking(false);
+      strikeTimerRef.current = null;
+    }, duration);
+  }, []);
+
+  const stopPhysics = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const startPhysics = useCallback(() => {
+    stopPhysics();
+    let lastFrame = performance.now();
+
+    const step = (now: number) => {
+      if (dragRef.current.active) {
+        rafRef.current = null;
+        return;
+      }
+
+      const dt = Math.min(32, Math.max(8, now - lastFrame)) / 16.67;
+      lastFrame = now;
+
+      let { x, y } = posRef.current;
+      let { vx, vy } = velRef.current;
+
+      x += vx * dt;
+      y += vy * dt;
+
+      const maxX = Math.max(MARGIN, window.innerWidth - SIZE - MARGIN);
+      const maxY = Math.max(MARGIN, window.innerHeight - SIZE - MARGIN);
+
+      let bouncedSpeed = 0;
+      if (x < MARGIN) {
+        x = MARGIN;
+        bouncedSpeed = Math.max(bouncedSpeed, Math.abs(vx));
+        vx = -vx * BOUNCE;
+      } else if (x > maxX) {
+        x = maxX;
+        bouncedSpeed = Math.max(bouncedSpeed, Math.abs(vx));
+        vx = -vx * BOUNCE;
+      }
+
+      if (y < MARGIN) {
+        y = MARGIN;
+        bouncedSpeed = Math.max(bouncedSpeed, Math.abs(vy));
+        vy = -vy * BOUNCE;
+      } else if (y > maxY) {
+        y = maxY;
+        bouncedSpeed = Math.max(bouncedSpeed, Math.abs(vy));
+        vy = -vy * BOUNCE;
+      }
+
+      if (bouncedSpeed > 5.5) {
+        triggerStrikeFlash(420, Math.min(1, bouncedSpeed / 22));
+      }
+
+      const damping = Math.pow(FRICTION, dt);
+      vx *= damping;
+      vy *= damping;
+
+      posRef.current = { x, y };
+      velRef.current = { vx, vy };
+      applyPos(x, y);
+
+      if (Math.hypot(vx, vy) > 0.15) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        velRef.current = { vx: 0, vy: 0 };
+        rafRef.current = null;
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+  }, [applyPos, stopPhysics, triggerStrikeFlash]);
+
+  useEffect(() => {
+    applyPos(posRef.current.x, posRef.current.y);
+
+    const onResize = () => {
+      const maxX = Math.max(MARGIN, window.innerWidth - SIZE - MARGIN);
+      const maxY = Math.max(MARGIN, window.innerHeight - SIZE - MARGIN);
+      posRef.current = {
+        x: Math.min(Math.max(MARGIN, posRef.current.x), maxX),
+        y: Math.min(Math.max(MARGIN, posRef.current.y), maxY),
+      };
+      applyPos(posRef.current.x, posRef.current.y);
+    };
+
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      stopPhysics();
+      if (strikeTimerRef.current !== null) {
+        window.clearTimeout(strikeTimerRef.current);
+      }
+    };
+  }, [applyPos, stopPhysics]);
+
+  const toggleTheme = (clientX: number, clientY: number) => {
     const next: Theme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
     const endRadius = Math.hypot(
       Math.max(clientX, window.innerWidth - clientX),
@@ -93,6 +196,8 @@ export function PullCord() {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
+
+    triggerStrikeFlash(540, 1);
 
     const supportsViewTransition =
       typeof document.startViewTransition === 'function';
@@ -118,294 +223,183 @@ export function PullCord() {
             ],
           },
           {
-            duration: 450,
-            easing: 'ease-in-out',
+            duration: 520,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
             pseudoElement: '::view-transition-new(root)',
           },
         );
       })
-      .catch(() => {});
+      .catch(() => {
+        // Ignore aborted view transitions
+      });
   };
 
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setTheme(getCurrentTheme());
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = CANVAS_WIDTH * dpr;
-    canvas.height = CANVAS_HEIGHT * dpr;
-    canvas.style.width = `${CANVAS_WIDTH}px`;
-    canvas.style.height = `${CANVAS_HEIGHT}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    const positionButton = (knob: VerletPoint) => {
-      const btn = buttonRef.current;
-      if (!btn) return;
-      btn.style.transform = `translate3d(${knob.x - 22}px, ${knob.y - 22}px, 0)`;
-    };
-
-    const draw = () => {
-      const pts = pointsRef.current;
-      const isDark = themeRef.current === 'dark';
-      ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-      // Draw cord line subtly connecting beads
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
-      }
-      ctx.strokeStyle = isDark
-        ? 'rgba(138, 106, 80, 0.45)'
-        : 'rgba(26, 23, 22, 0.35)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Draw beads along the chain
-      for (let i = 1; i < pts.length - 1; i++) {
-        const p = pts[i];
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, BEAD_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? '#8A6A50' : '#1A1716';
-        ctx.fill();
-      }
-
-      // Draw brown knob with small lighter highlight
-      const knob = pts[pts.length - 1];
-      ctx.save();
-      ctx.shadowColor = isDark
-        ? 'rgba(0, 0, 0, 0.45)'
-        : 'rgba(26, 23, 22, 0.25)';
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.arc(knob.x, knob.y, KNOB_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = '#7A4E2D';
-      ctx.fill();
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(
-        knob.x - KNOB_RADIUS * 0.3,
-        knob.y - KNOB_RADIUS * 0.32,
-        KNOB_RADIUS * 0.24,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fillStyle = 'rgba(235, 200, 168, 0.48)';
-      ctx.fill();
-
-      positionButton(knob);
-    };
-
-    if (prefersReducedMotion) {
-      pointsRef.current = createPoints();
-      draw();
-      return;
-    }
-
-    let rafId: number | null = null;
-    let isHidden = document.hidden;
-
-    const step = () => {
-      if (isHidden) {
-        rafId = null;
-        return;
-      }
-
-      const pts = pointsRef.current;
-
-      for (let i = 1; i < pts.length; i++) {
-        const p = pts[i];
-        if (dragRef.current.active && i === pts.length - 1) continue;
-
-        const vx = (p.x - p.px) * DAMPING;
-        const vy = (p.y - p.py) * DAMPING;
-        p.px = p.x;
-        p.py = p.y;
-        p.x += vx;
-        p.y += vy + GRAVITY;
-      }
-
-      // Distance constraints
-      for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
-        pts[0].x = ANCHOR_X;
-        pts[0].y = ANCHOR_Y;
-
-        for (let i = 0; i < pts.length - 1; i++) {
-          const a = pts[i];
-          const b = pts[i + 1];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 0.0001;
-          const diff = ((dist - SEGMENT_LENGTH) / dist) * CONSTRAINT_STIFFNESS;
-
-          const aFixed = Boolean(a.pinned);
-          const bFixed = dragRef.current.active && i + 1 === pts.length - 1;
-
-          if (aFixed && !bFixed) {
-            b.x -= dx * diff;
-            b.y -= dy * diff;
-          } else if (!aFixed && bFixed) {
-            a.x += dx * diff;
-            a.y += dy * diff;
-          } else if (!aFixed && !bFixed) {
-            const totalMass = a.mass + b.mass;
-            const ratioA = b.mass / totalMass;
-            const ratioB = a.mass / totalMass;
-            a.x += dx * diff * ratioA;
-            a.y += dy * diff * ratioA;
-            b.x -= dx * diff * ratioB;
-            b.y -= dy * diff * ratioB;
-          }
-        }
-      }
-
-      draw();
-      rafId = requestAnimationFrame(step);
-    };
-
-    const startLoop = () => {
-      if (!isHidden && rafId === null) {
-        rafId = requestAnimationFrame(step);
-      }
-    };
-
-    const handleVisibility = () => {
-      isHidden = document.hidden;
-      if (isHidden && rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      } else {
-        startLoop();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    startLoop();
-
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, []);
-
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    if (prefersReducedMotion) return;
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    stopPhysics();
+    velRef.current = { vx: 0, vy: 0 };
 
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const pts = pointsRef.current;
-    const knob = pts[pts.length - 1];
+    const { x, y } = posRef.current;
     dragRef.current = {
       active: true,
       pointerId: event.pointerId,
-      startClientX: event.clientX,
-      startClientY: event.clientY,
-      startKnobY: knob.y,
-      toggled: false,
+      offsetX: event.clientX - x,
+      offsetY: event.clientY - y,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lastTime: performance.now(),
       moved: false,
     };
+
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore capture errors
+    }
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current;
-    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== event.pointerId) return;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const pts = pointsRef.current;
-    const knob = pts[pts.length - 1];
-
-    const moveDist = Math.hypot(
-      event.clientX - drag.startClientX,
-      event.clientY - drag.startClientY,
+    const totalDist = Math.hypot(
+      event.clientX - d.startX,
+      event.clientY - d.startY,
     );
-    if (moveDist > CLICK_MOVE_TOLERANCE) {
-      drag.moved = true;
+    if (totalDist > DRAG_CLICK_THRESHOLD) {
+      d.moved = true;
     }
 
-    const nx = Math.max(16, Math.min(CANVAS_WIDTH - 16, event.clientX - rect.left));
-    const ny = Math.max(16, Math.min(CANVAS_HEIGHT - 16, event.clientY - rect.top));
-    knob.px = knob.x;
-    knob.py = knob.y;
-    knob.x = nx;
-    knob.y = ny;
+    const now = performance.now();
+    const dt = Math.max(8, now - d.lastTime);
+    const instVx = ((event.clientX - d.lastX) / dt) * 16.67;
+    const instVy = ((event.clientY - d.lastY) / dt) * 16.67;
 
-    const pullDistance = event.clientY - drag.startClientY;
-    if (!drag.toggled && pullDistance > PULL_THRESHOLD) {
-      drag.toggled = true;
-      toggleThemeFromKnob(event.clientX, event.clientY);
-    }
+    // Smooth throw velocity
+    velRef.current.vx = velRef.current.vx * 0.4 + instVx * 0.6;
+    velRef.current.vy = velRef.current.vy * 0.4 + instVy * 0.6;
+
+    d.lastX = event.clientX;
+    d.lastY = event.clientY;
+    d.lastTime = now;
+
+    const maxX = Math.max(MARGIN, window.innerWidth - SIZE - MARGIN);
+    const maxY = Math.max(MARGIN, window.innerHeight - SIZE - MARGIN);
+    const nx = Math.min(Math.max(MARGIN, event.clientX - d.offsetX), maxX);
+    const ny = Math.min(Math.max(MARGIN, event.clientY - d.offsetY), maxY);
+
+    posRef.current = { x: nx, y: ny };
+    applyPos(nx, ny);
   };
 
-  const endDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current;
-    if (!drag.active || drag.pointerId !== event.pointerId) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+  const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== event.pointerId) return;
+    d.active = false;
+
+    try {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Ignore release errors
     }
-    drag.active = false;
-    drag.pointerId = null;
-  };
 
-  const handleClick = () => {
-    const drag = dragRef.current;
-    if (drag.toggled || drag.moved) {
-      drag.toggled = false;
-      drag.moved = false;
+    if (!d.moved) {
+      const x = event.clientX || posRef.current.x + SIZE / 2;
+      const y = event.clientY || posRef.current.y + SIZE / 2;
+      toggleTheme(x, y);
       return;
     }
-    const btn = buttonRef.current;
-    const rect = btn?.getBoundingClientRect();
-    const cx = rect ? rect.left + rect.width / 2 : window.innerWidth - 36;
-    const cy = rect ? rect.top + rect.height / 2 : 100;
-    toggleThemeFromKnob(cx, cy);
+
+    const speed = Math.hypot(velRef.current.vx, velRef.current.vy);
+    if (speed > 28) {
+      const scale = 28 / speed;
+      velRef.current.vx *= scale;
+      velRef.current.vy *= scale;
+    }
+
+    if (speed > 1.2) {
+      if (speed > 9) {
+        triggerStrikeFlash(380, Math.min(0.85, speed / 26));
+      }
+      startPhysics();
+    }
   };
 
+  const isDark = theme === 'dark';
+
   return (
-    <div
-      className="pointer-events-none fixed top-0 right-0 z-30"
-      style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}
-    >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none block"
-      />
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={handleClick}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        aria-label={
-          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+    <button
+      ref={buttonRef}
+      type="button"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleTheme(posRef.current.x + SIZE / 2, posRef.current.y + SIZE / 2);
         }
-        title={theme === 'dark' ? 'Pull or click for light mode' : 'Pull or click for dark mode'}
-        className="pointer-events-auto absolute top-0 left-0 h-11 w-11 cursor-grab touch-none rounded-full bg-transparent opacity-0 active:cursor-grabbing focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-      />
-    </div>
+      }}
+      data-striking={striking ? 'true' : 'false'}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={
+        isDark
+          ? 'Click Mjölnir for light mode — or drag & throw it'
+          : 'Click Mjölnir for dark mode — or drag & throw it'
+      }
+      className="mjolnir-3d-trigger fixed top-0 left-0 z-40 flex h-[112px] w-[112px] cursor-grab touch-none select-none items-center justify-center rounded-full bg-transparent active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      style={{ willChange: 'transform' }}
+    >
+      {/* Yellow electric arcs flashing around the 3D hammer on strike or throw bounce */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 112 112"
+        className="mjolnir-arcs pointer-events-none absolute -inset-2 h-[calc(100%+16px)] w-[calc(100%+16px)] overflow-visible"
+        fill="none"
+      >
+        <path
+          d="M56 4 L49 20 L61 22 L51 37"
+          stroke={isDark ? '#fef08a' : '#ca8a04'}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8 42 L25 46 L21 56 L36 58"
+          stroke={isDark ? '#facc15' : '#ca8a04'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M104 38 L86 44 L90 54 L76 57"
+          stroke={isDark ? '#facc15' : '#ca8a04'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M24 94 L35 79 L29 74 L41 66"
+          stroke={isDark ? '#fef08a' : '#eab308'}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M88 94 L77 79 L83 74 L71 67"
+          stroke={isDark ? '#fef08a' : '#eab308'}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+
+      <Suspense fallback={null}>
+        <Mjolnir3D isDark={isDark} striking={striking} />
+      </Suspense>
+    </button>
   );
 }

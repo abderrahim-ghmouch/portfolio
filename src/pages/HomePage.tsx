@@ -10,11 +10,27 @@ import { Link } from 'react-router-dom';
 import { EntranceItem, getEntranceDelay } from '../components/Entrance';
 import { Mark } from '../components/Mark';
 import { profile } from '../data/profile';
+import { playPaperPeel, playPaperStick } from '../utils/paperSound';
 
 const HOME_MARK_COLOR = '#8A5A36';
 
 const PAPER_GRAIN =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
+
+const JS_INSIDER_LINES = [
+  'typeof null === "object"',
+  '0.1 + 0.2 !== 0.3',
+  '[] + {} // "[object Object]"',
+  'typeof NaN === "number"',
+  'null >= 0 // true',
+  '"" == false // true',
+  '[10, 2].sort() // [10, 2]',
+  'undefined + 1 // NaN',
+  'console.log("here 2")',
+  'Promise.resolve()',
+  '!![] // true',
+  'Boolean("false") // true',
+];
 
 const STICKY_NOTES = [
   {
@@ -81,14 +97,14 @@ export function HomePage() {
   const headlineDelay = getEntranceDelay(0, total) + 0.5;
 
   return (
-    <section className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 pt-2 md:grid-cols-[1.15fr_1fr] md:gap-10">
+    <section className="grid w-full grid-cols-1 items-center gap-12 pt-2 md:grid-cols-[1.2fr_1fr] md:gap-16">
       {/* Left column: big headline + buttons */}
       <div className="flex flex-col items-center text-center md:items-start md:text-left">
         <EntranceItem
           as="h2"
           index={0}
           total={total}
-          className="font-display text-4xl font-medium tracking-tight text-fg sm:text-5xl md:text-[56px] md:leading-[1.08]"
+          className="font-display text-5xl font-medium tracking-tight text-fg sm:text-6xl md:text-[72px] lg:text-[86px] xl:text-[96px] md:leading-[1.03]"
         >
           I build{' '}
           <Mark variant="underline" color={HOME_MARK_COLOR} appearDelay={headlineDelay}>
@@ -108,13 +124,13 @@ export function HomePage() {
         >
           <Link
             to="/projects"
-            className="inline-flex items-center justify-center rounded-lg bg-fg px-6 py-3 text-sm font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="neon-flash-btn relative inline-flex items-center justify-center rounded-lg border border-transparent bg-fg px-8 py-4 text-lg font-semibold text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             See my projects
           </Link>
           <Link
             to="/contact"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-transparent px-6 py-3 text-sm font-semibold text-fg transition-colors hover:border-fg/40 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="neon-flash-btn relative inline-flex items-center justify-center rounded-lg border border-border bg-transparent px-8 py-4 text-lg font-semibold text-fg hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             Hire me
           </Link>
@@ -125,7 +141,7 @@ export function HomePage() {
       <EntranceItem
         index={2}
         total={total}
-        className="relative mx-auto flex w-full max-w-[360px] flex-col items-center justify-center pt-6"
+        className="relative mx-auto flex w-full max-w-[520px] flex-col items-center justify-center pt-2"
       >
         {/* Red hanging string from top anchor */}
         <svg
@@ -165,7 +181,7 @@ export function HomePage() {
             }
             whileDrag={canDrag ? { scale: 1.03, cursor: 'grabbing' } : undefined}
             className={[
-              'relative z-10 w-[290px] rounded-sm border border-black/15 bg-[#f4f2ec] p-3.5 pb-5 text-[#1c1c1f] shadow-[0_20px_42px_rgba(0,0,0,0.3)] sm:w-[340px]',
+              'relative z-10 w-[320px] rounded-sm border border-black/15 bg-[#f4f2ec] p-4 pb-6 text-[#1c1c1f] shadow-[0_20px_42px_rgba(0,0,0,0.3)] sm:w-[400px] lg:w-[450px]',
               canDrag ? 'cursor-grab select-none' : '',
             ].join(' ')}
           >
@@ -176,11 +192,27 @@ export function HomePage() {
             />
             <MetalPin className="-top-2 left-1/2 -translate-x-1/2" />
             <div className="relative overflow-hidden rounded-[2px] bg-[#dfe4ea]">
+              {/* Subtle moving JS-only insider backdrop behind the cutout portrait */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0 overflow-hidden font-mono text-[10px] leading-6 text-[#1b2733]/25 select-none"
+              >
+                <div className="js-insider-stream flex flex-col gap-2 px-2.5 pt-2 whitespace-nowrap">
+                  {[...JS_INSIDER_LINES, ...JS_INSIDER_LINES].map((line, i) => (
+                    <span
+                      key={`a-${i}`}
+                      className={i % 2 === 0 ? 'text-left' : 'text-right'}
+                    >
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              </div>
               <img
                 src={profile.home.avatar ?? '/avatar.png'}
                 alt={profile.name}
                 draggable={false}
-                className="h-auto w-full object-contain"
+                className="relative z-10 h-auto w-full object-contain"
               />
             </div>
             <p
@@ -201,9 +233,11 @@ export function HomePage() {
                 key={note.label}
                 drag={canDrag}
                 dragMomentum={false}
+                onDragStart={() => playPaperPeel()}
+                onDragEnd={() => playPaperStick()}
                 whileDrag={canDrag ? { scale: 1.06, cursor: 'grabbing', zIndex: 40 } : undefined}
                 className={[
-                  'relative z-20 rounded-sm border border-black/12 px-3.5 py-2 text-[#1b2733] shadow-[0_10px_22px_rgba(0,0,0,0.22)] md:absolute',
+                  'relative z-20 rounded-sm border border-black/12 px-5 py-3 text-[#1b2733] shadow-[0_10px_22px_rgba(0,0,0,0.22)] md:absolute',
                   note.bg,
                   note.pos,
                   note.tilt,
@@ -212,7 +246,7 @@ export function HomePage() {
                 style={{ fontFamily: '"Caveat", cursive' }}
               >
                 <MetalPin className="-top-2 left-1/2 h-3 w-3 -translate-x-1/2" />
-                <span className="text-xl leading-none font-semibold">
+                <span className="text-3xl leading-none font-semibold">
                   {note.label}
                 </span>
               </motion.div>

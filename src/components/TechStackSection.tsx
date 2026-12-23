@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import type { StackCategory } from '../data/profile';
 import { EntranceItem, getEntranceDelay } from './Entrance';
 import { RichText } from './Mark';
+import { MarkerText } from './MarkerText';
 
 interface TechStackSectionProps {
   heading: string;
@@ -25,7 +26,9 @@ export function TechStackSection({
         total={totalItems}
         className="text-xl font-bold text-fg"
       >
-        {heading}
+        <MarkerText color="#22c55e" delay={getEntranceDelay(startIndex, totalItems) + 0.25} tilt="up">
+          {heading}
+        </MarkerText>
       </EntranceItem>
       <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-fg/90 marker:text-fg/60 sm:text-base">
         {categories.map((group, index) => {

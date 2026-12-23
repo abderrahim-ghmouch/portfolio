@@ -1,5 +1,6 @@
 import { EntranceItem, getEntranceDelay } from './Entrance';
 import { RichText } from './Mark';
+import { MarkerText } from './MarkerText';
 
 interface AboutSectionProps {
   heading: string;
@@ -23,7 +24,9 @@ export function AboutSection({
         total={totalItems}
         className="text-xl font-bold text-fg"
       >
-        {heading}
+        <MarkerText color="#e5484d" delay={getEntranceDelay(startIndex, totalItems) + 0.25} tilt="up">
+          {heading}
+        </MarkerText>
       </EntranceItem>
       <div className="space-y-4 text-[15px] leading-relaxed text-fg/90 sm:text-base">
         {paragraphs.map((paragraph, index) => {

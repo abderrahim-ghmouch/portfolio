@@ -2,11 +2,10 @@ import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export const ENTRANCE_EASE = [0.23, 1, 0.32, 1] as const;
-export const ENTRANCE_DURATION = 0.6;
-export const EXIT_DURATION = 0.2;
-const DEFAULT_STAGGER = 0.08;
-// 0.6s duration + 0.56s max delay = 1.16s (< 1.2s total)
-const MAX_LAST_DELAY = 0.56;
+export const ENTRANCE_DURATION = 0.38;
+export const EXIT_DURATION = 0.16;
+const DEFAULT_STAGGER = 0.05;
+const MAX_LAST_DELAY = 0.32;
 
 export function getEntranceDelay(index: number, total = 8): number {
   if (index <= 0 || total <= 1) return 0;
@@ -49,12 +48,10 @@ export function EntranceItem({
     <Component
       id={id}
       className={className}
-      initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{
         opacity: 1,
         y: 0,
-        filter: 'blur(0px)',
-        transitionEnd: { filter: 'none' },
       }}
       transition={{
         duration: ENTRANCE_DURATION,

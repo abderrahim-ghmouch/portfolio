@@ -40,6 +40,7 @@ export interface TimelineItem {
   lines: string[];
   logo?: string;
   logoUrl?: string;
+  logoDescription?: string;
   logoDarkBg?: boolean;
   note?: string;
   isNext?: boolean;
@@ -99,25 +100,25 @@ export const profile: Profile = {
     contact: "Contact",
   },
   about: [
-    "Replace this paragraph with how you got started in software and what drew you to **building on the web**.",
-    "Replace this paragraph with what you have built—==products, systems, or projects== you are proud of.",
-    "Replace this paragraph with your hobbies, interests outside of code, and what you enjoy ((learning)).",
+    "I'm a **full stack developer** from Casablanca. I learned to build for the web at ==YouCode==, going from HTML and PHP to React and NestJS.",
+    "During my internship at GrandeCharte Inc., I worked on **production web features**.",
+    "Outside code, I enjoy [hire me to see what i enjoy]"
   ],
   specs: [
-    { label: "Location", value: "**Casablanca,Morocco**" },
-    { label: "Languages", value: "french,english,arabic," },
-    { label: "Education", value: "==self taught==" },
+    { label: "Location", value: "Casablanca, Morocco" },
+    { label: "Languages", value: "Arabic(native),english,french" },
+    { label: "Education", value: "YouCode" },
   ],
   stack: [
     {
       category: "Frontend",
       items: [
-        "**ReactJs**",
+        "ReactJs",
         "NextJs",
         "VueJs",
         "tailwindCss",
         "Javascript",
-        "==typescript==",
+        "typescript",
       ],
     },
     {
@@ -126,11 +127,11 @@ export const profile: Profile = {
     },
     {
       category: "Data & Baas",
-      items: ["PostgresSQL", "MongoDB", "Item 3"],
+      items: ["PostgresSQL", "MongoDB", "Mysql","SQLlite"],
     },
     {
       category: "Tools",
-      items: ["", "Item 2", "Item 3"],
+      items: ["Git", "github","gitlab","docker"],
     },
   ],
   projects: [
@@ -221,6 +222,9 @@ export const profile: Profile = {
       title: "YouCode 1st year",
       place: "YouCode",
       logo: "/logos/youcode.png",
+      logoUrl: "https://youcode.ma",
+      logoDescription:
+        "Free, hands-on software engineering school in Morocco powered by Simplon and UM6P.",
       logoDarkBg: true,
       lines: [
         "Learned web fundamentals, algorithms, and collaborative project workflows.",
@@ -233,6 +237,8 @@ export const profile: Profile = {
       place: "GrandeCharte Inc.",
       logo: "/logos/grande-charte.png",
       logoUrl: "https://grandecharte.co/en",
+      logoDescription:
+        "Software company focused on building modern web products and digital solutions.",
       note: "Shipping fast, clean UI every week.",
       lines: [
         "Built production web features alongside the engineering team.",
@@ -244,6 +250,9 @@ export const profile: Profile = {
       title: "YouCode 2nd year",
       place: "YouCode",
       logo: "/logos/youcode.png",
+      logoUrl: "https://youcode.ma",
+      logoDescription:
+        "Free, hands-on software engineering school in Morocco powered by Simplon and UM6P.",
       logoDarkBg: true,
       lines: [
         "Going deeper into modern React, TypeScript, NestJS, and system design.",
