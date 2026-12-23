@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { playNeonBuzz } from '../utils/soundManager';
+import { startElectricVibration, stopElectricVibration } from '../utils/soundManager';
 import { EntranceItem } from './Entrance';
 
 interface HeaderProps {
@@ -359,6 +359,7 @@ export function Header({ name, title, flashKey }: HeaderProps) {
 
   useEffect(() => {
     return () => {
+      stopElectricVibration();
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -368,17 +369,21 @@ export function Header({ name, title, flashKey }: HeaderProps) {
 
   const handleEnter = () => {
     setLit(true);
-    playNeonBuzz();
+    startElectricVibration();
   };
 
   const handleLeave = () => {
     setLit(false);
+    stopElectricVibration();
   };
 
   const handleTouchStart = () => {
     setLit(true);
-    playNeonBuzz();
-    window.setTimeout(() => setLit(false), 950);
+    startElectricVibration();
+    window.setTimeout(() => {
+      setLit(false);
+      stopElectricVibration();
+    }, 950);
   };
 
   return (

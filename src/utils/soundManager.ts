@@ -329,3 +329,139 @@ export function playMetalClink(): void {
     // Ignore audio errors if blocked
   }
 }
+
+let activeElectricNodes: {
+  ctx: AudioContext;
+  master: GainNode;
+  oscillators: OscillatorNode[];
+  noise: AudioBufferSourceNode;
+} | null = null;
+
+export function stopElectricVibration(): void {
+  const active = activeElectricNodes;
+  if (!active) return;
+  activeElectricNodes = null;
+
+  try {
+    const now = active.ctx.currentTime;
+    active.master.gain.cancelScheduledValues(now);
+    active.master.gain.setValueAtTime(
+      Math.max(0.0001, active.master.gain.value),
+      now,
+    );
+    active.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    const stopAt = now + 0.09;
+    active.oscillators.forEach((osc) => {
+      try {
+        osc.stop(stopAt);
+      } catch {
+        // Ignore already-stopped nodes
+      }
+    });
+    try {
+      active.noise.stop(stopAt);
+    } catch {
+      // Ignore already-stopped nodes
+    }
+  } catch {
+    // Ignore audio cleanup errors
+  }
+}
+
+export function startElectricVibration(): void {
+  if (!isSoundAllowed()) return;
+  if (!hasInteracted) return;
+  if (activeElectricNodes) return;
+
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!buzzCtx) {
+      buzzCtx = new AudioCtx();
+    }
+    const ctx = buzzCtx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const start = ctx.currentTime;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, start);
+    master.gain.linearRampToValueAtTime(0.09, start + 0.06);
+    master.connect(ctx.destination);
+
+    // 1. Continuous vibrating 60Hz/121.5Hz electric hum with 28Hz LFO tremor
+    const hum1 = ctx.createOscillator();
+    hum1.type = 'sawtooth';
+    hum1.frequency.setValueAtTime(60, start);
+
+    const hum2 = ctx.createOscillator();
+    hum2.type = 'triangle';
+    hum2.frequency.setValueAtTime(121.5, start);
+
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(28, start);
+
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(6.5, start);
+    lfo.connect(lfoGain);
+    lfoGain.connect(hum2.frequency);
+
+    const humFilter = ctx.createBiquadFilter();
+    humFilter.type = 'bandpass';
+    humFilter.frequency.setValueAtTime(280, start);
+    humFilter.Q.setValueAtTime(2.0, start);
+
+    const humGain = ctx.createGain();
+    humGain.gain.value = 0.55;
+
+    hum1.connect(humFilter);
+    hum2.connect(humFilter);
+    humFilter.connect(humGain);
+    humGain.connect(master);
+
+    // 2. Looping high-voltage crackle/sizzle texture
+    const loopLen = Math.floor(ctx.sampleRate * 0.6);
+    const buffer = ctx.createBuffer(1, loopLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < loopLen; i++) {
+      const spike = Math.random() > 0.96 ? 1.8 : 0.45;
+      data[i] = (Math.random() * 2 - 1) * spike;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(1950, start);
+    noiseFilter.Q.setValueAtTime(2.2, start);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0.35;
+
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(master);
+
+    hum1.start(start);
+    hum2.start(start);
+    lfo.start(start);
+    noise.start(start);
+
+    activeElectricNodes = {
+      ctx,
+      master,
+      oscillators: [hum1, hum2, lfo],
+      noise,
+    };
+  } catch {
+    // Ignore audio errors if blocked
+  }
+}
