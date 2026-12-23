@@ -1081,11 +1081,19 @@ html {
 
 @media (hover: hover) and (pointer: fine) {
   .glass-input:hover {
-    border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.72));
+    border-color: color-mix(
+      in srgb,
+      var(--accent) 48%,
+      rgba(255, 255, 255, 0.72)
+    );
   }
 
   :root[data-theme="dark"] .glass-input:hover {
-    border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.26));
+    border-color: color-mix(
+      in srgb,
+      var(--accent) 45%,
+      rgba(255, 255, 255, 0.26)
+    );
     background: linear-gradient(
       180deg,
       rgba(255, 255, 255, 0.13) 0%,
@@ -1190,7 +1198,8 @@ html {
     transparent 76%
   );
   filter: blur(8px);
-  animation: header-lightning-burst 0.78s cubic-bezier(0.23, 1, 0.32, 1) 0.05s 1 both;
+  animation: header-lightning-burst 0.78s cubic-bezier(0.23, 1, 0.32, 1) 0.05s 1
+    both;
 }
 
 .name-letter-reveal {
@@ -1279,7 +1288,8 @@ html {
 
 .mjolnir-arcs {
   opacity: 0;
-  filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 12px rgba(250, 204, 21, 0.75));
+  filter: drop-shadow(0 0 6px #facc15)
+    drop-shadow(0 0 12px rgba(250, 204, 21, 0.75));
 }
 
 .mjolnir-toggle[data-striking="true"] {
@@ -1292,9 +1302,7 @@ html {
 
 .mjolnir-toggle[data-striking="true"] .mjolnir-icon {
   animation: mjolnir-strike 0.52s cubic-bezier(0.23, 1, 0.32, 1) 1;
-  filter:
-    drop-shadow(0 0 6px #fef9c3)
-    drop-shadow(0 0 16px #facc15)
+  filter: drop-shadow(0 0 6px #fef9c3) drop-shadow(0 0 16px #facc15)
     drop-shadow(0 0 28px rgba(250, 204, 21, 0.7));
 }
 
@@ -1315,9 +1323,7 @@ html {
 
   .mjolnir-toggle:hover .mjolnir-icon {
     transform: rotate(-28deg) scale(1.08);
-    filter:
-      drop-shadow(0 0 5px #fef9c3)
-      drop-shadow(0 0 12px #facc15);
+    filter: drop-shadow(0 0 5px #fef9c3) drop-shadow(0 0 12px #facc15);
   }
 }
 
@@ -1439,5 +1445,445 @@ html {
 
   .gold-metal-plaque:hover::after {
     animation: none;
+  }
+}
+
+/* Casablanca circuit-board map (Contact page right card) */
+:root {
+  --casa-bg: #12100a;
+  --casa-board: #18140b;
+  --casa-trace: #8a6500;
+  --casa-coast: #b58400;
+  --casa-hand: #7a5800;
+  --casa-core: #b58400;
+  --casa-grid: rgba(138, 101, 0, 0.16);
+  --casa-ocean: rgba(138, 101, 0, 0.08);
+  --casa-border: rgba(138, 101, 0, 0.42);
+  --casa-label: #fef3c7;
+  --casa-muted: rgba(254, 243, 199, 0.65);
+}
+
+:root[data-theme="dark"] {
+  --casa-bg: #070a10;
+  --casa-board: #090d16;
+  --casa-trace: #facc15;
+  --casa-coast: #fef08a;
+  --casa-hand: #facc15;
+  --casa-core: #fef08a;
+  --casa-grid: rgba(250, 204, 21, 0.08);
+  --casa-ocean: rgba(250, 204, 21, 0.045);
+  --casa-border: rgba(250, 204, 21, 0.28);
+  --casa-label: #f8fafc;
+  --casa-muted: rgba(248, 250, 252, 0.62);
+}
+
+.casa-pcb-card {
+  background: var(--casa-bg);
+  border-color: var(--casa-border);
+  box-shadow:
+    0 24px 56px -14px rgba(0, 0, 0, 0.52),
+    inset 0 0 24px rgba(250, 204, 21, 0.06);
+}
+
+.casa-pcb-perspective {
+  perspective: 920px;
+}
+
+.casa-pcb-board {
+  border: 1px solid var(--casa-border);
+  background: var(--casa-board);
+  transform: rotateX(22deg) rotateZ(-4deg);
+  transform-origin: 50% 62%;
+  box-shadow:
+    0 20px 34px -16px rgba(0, 0, 0, 0.7),
+    0 0 22px -10px color-mix(in srgb, var(--casa-trace) 35%, transparent);
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.casa-pcb-card[data-handshake="true"] .casa-pcb-board {
+  transform: rotateX(16deg) rotateZ(-2deg);
+}
+
+.casa-grid-line {
+  stroke: var(--casa-grid);
+}
+
+.casa-ocean-tint {
+  fill: var(--casa-ocean);
+}
+
+.casa-street-trace {
+  stroke: var(--casa-trace);
+  stroke-width: 1.35;
+  stroke-opacity: 0.48;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.casa-pcb-card[data-drawn="true"] .casa-street-trace {
+  animation: casa-draw-trace 0.9s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.casa-coastline {
+  stroke: var(--casa-coast);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--casa-coast) 75%, transparent));
+}
+
+.casa-pcb-card[data-drawn="true"] .casa-coastline {
+  animation: casa-draw-trace 1.1s cubic-bezier(0.23, 1, 0.32, 1) 0.1s forwards;
+}
+
+.casa-node {
+  fill: var(--casa-board);
+  stroke: var(--casa-trace);
+  stroke-width: 1.25;
+  opacity: 0.85;
+}
+
+.casa-hand {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--casa-hand) 55%, transparent));
+}
+
+.casa-hand-trace {
+  stroke: var(--casa-hand);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.casa-pcb-card[data-drawn="true"] .casa-hand-trace {
+  animation: casa-draw-trace 0.72s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.casa-hand-node,
+.casa-hand-tip {
+  fill: var(--casa-core);
+  stroke: var(--casa-board);
+  stroke-width: 1;
+}
+
+.casa-hand-tip {
+  filter: drop-shadow(0 0 5px var(--casa-coast));
+}
+
+.casa-finger {
+  transition: transform 620ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform: rotate(0deg);
+}
+
+.casa-pcb-card[data-handshake="true"] .casa-finger {
+  transform: rotate(var(--curl-rot, -20deg));
+}
+
+.casa-focus-pulse {
+  stroke: var(--casa-coast);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 16 84;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px var(--casa-coast));
+  animation: casa-pulse-travel 0.78s cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.casa-chip-pins {
+  stroke: var(--casa-trace);
+}
+
+.casa-chip-body {
+  fill: var(--casa-board);
+  stroke: var(--casa-coast);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--casa-trace) 70%, transparent));
+}
+
+.casa-chip-core {
+  fill: var(--casa-trace);
+  animation: casa-chip-glow 2.4s ease-in-out infinite;
+}
+
+.casa-live-dot {
+  background: var(--casa-trace);
+  box-shadow: 0 0 10px var(--casa-trace);
+  animation: casa-chip-glow 2.2s ease-in-out infinite;
+}
+
+.casa-pcb-card[data-visible="false"] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes casa-draw-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes casa-pulse-travel {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -18;
+    opacity: 0;
+  }
+}
+
+@keyframes casa-chip-glow {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casa-street-trace,
+  .casa-coastline,
+  .casa-hand-trace {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+
+  .casa-chip-core,
+  .casa-live-dot,
+  .casa-focus-pulse {
+    animation: none !important;
+  }
+
+  .casa-focus-pulse {
+    opacity: 0;
+  }
+
+  .casa-finger,
+  .casa-pcb-board {
+    transition-duration: 0ms;
+  }
+}
+
+/* Live Casablanca circuit skyline (Contact page) */
+.casa-skyline-wrap {
+  filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.32));
+}
+
+.casa-skyline-title-base {
+  fill: rgba(250, 204, 21, 0.14);
+  stroke: #ca8a04;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.45));
+}
+
+:root[data-theme="dark"] .casa-skyline-title-base {
+  fill: rgba(250, 204, 21, 0.12);
+  stroke: #facc15;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.72));
+}
+
+.casa-skyline-title-energy {
+  fill: none;
+  stroke: #fef9c3;
+  stroke-width: 2;
+  stroke-dasharray: 22 78;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 14px #facc15);
+  animation: casa-title-energy 2.4s linear infinite;
+}
+
+@keyframes casa-title-energy {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+.casa-bldg-fill {
+  fill: #070a10;
+}
+
+.casa-stroke-gold { stroke: #facc15; }
+.casa-stroke-blue { stroke: #38bdf8; }
+.casa-stroke-green { stroke: #34d399; }
+.casa-stroke-purple { stroke: #c084fc; }
+
+.casa-rail-gold { stroke: #facc15; }
+.casa-rail-green { stroke: #34d399; }
+.casa-rail-purple { stroke: #c084fc; }
+
+.casa-gold { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.52)); }
+.casa-blue { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.52)); }
+.casa-green { filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.52)); }
+.casa-purple { filter: drop-shadow(0 0 9px rgba(192, 132, 252, 0.58)); }
+
+.casa-pcb-trace {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+
+.casa-trace-gold { stroke: #facc15; }
+.casa-trace-blue { stroke: #38bdf8; }
+.casa-trace-green { stroke: #34d399; }
+.casa-trace-purple { stroke: #c084fc; }
+
+.casa-dot-gold { fill: #fef08a; filter: drop-shadow(0 0 4px #facc15); }
+.casa-dot-blue { fill: #e0f2fe; filter: drop-shadow(0 0 4px #38bdf8); }
+.casa-dot-green { fill: #d1fae5; filter: drop-shadow(0 0 4px #34d399); }
+.casa-dot-purple { fill: #f3e8ff; filter: drop-shadow(0 0 4px #c084fc); }
+
+.casa-energy-pulse {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 24 76;
+  animation: casa-sky-energy 1.9s linear infinite;
+}
+
+.casa-pulse-gold {
+  stroke: #fef9c3;
+  filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 12px #facc15);
+}
+
+.casa-pulse-blue {
+  stroke: #e0f2fe;
+  filter: drop-shadow(0 0 6px #38bdf8) drop-shadow(0 0 12px #38bdf8);
+}
+
+.casa-pulse-green {
+  stroke: #d1fae5;
+  filter: drop-shadow(0 0 6px #34d399) drop-shadow(0 0 12px #34d399);
+}
+
+.casa-pulse-purple {
+  stroke: #f3e8ff;
+  filter: drop-shadow(0 0 6px #c084fc) drop-shadow(0 0 12px #c084fc);
+}
+
+.casa-rail-pulse {
+  stroke: #ffffff;
+  stroke-width: 3.8;
+  stroke-dasharray: 18 82;
+  filter: drop-shadow(0 0 8px #fef08a) drop-shadow(0 0 16px #facc15);
+  animation: casa-sky-energy 2.1s linear infinite;
+}
+
+.casa-focus-surge {
+  fill: none;
+  stroke: #fef9c3;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 22 78;
+  filter: drop-shadow(0 0 10px #facc15);
+  animation: casa-sky-surge 0.7s cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+/* El Hank Lighthouse (Manara) sea beacon & sweeping beam */
+.casa-beacon-glass {
+  fill: #3b0764;
+}
+
+.casa-beacon-core {
+  fill: #fef9c3;
+  filter: drop-shadow(0 0 10px #fef08a) drop-shadow(0 0 22px #c084fc);
+  animation: casa-beacon-pulse 1.8s ease-in-out infinite;
+}
+
+.casa-beam-sweep {
+  transform-origin: 0px 0px;
+  animation: casa-manara-sweep 4.6s ease-in-out infinite;
+}
+
+.casa-sea-wave {
+  stroke: #38bdf8;
+  opacity: 0.65;
+  animation: casa-sea-shimmer 2.8s ease-in-out infinite;
+}
+
+.casa-sea-wave-alt {
+  stroke: #c084fc;
+  opacity: 0.45;
+  animation-delay: 1.1s;
+}
+
+/* Red Casa Tramway gliding continuously across the bottom circuit rail */
+.casa-tram-mover {
+  animation: casa-tram-ride 11s linear infinite;
+}
+
+.casa-tram-headlight {
+  filter: drop-shadow(0 0 7px #facc15);
+}
+
+.casa-skyline-wrap[data-handshake="true"] .casa-beacon-core {
+  animation-duration: 0.75s;
+}
+
+.casa-skyline-wrap[data-visible="false"] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes casa-sky-energy {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes casa-sky-surge {
+  from { stroke-dashoffset: 100; opacity: 0; }
+  20% { opacity: 1; }
+  to { stroke-dashoffset: -22; opacity: 0; }
+}
+
+@keyframes casa-manara-sweep {
+  0%, 100% {
+    opacity: 0.88;
+    transform: rotate(-8deg) scaleX(1.04);
+  }
+  50% {
+    opacity: 0.32;
+    transform: rotate(7deg) scaleX(0.76);
+  }
+}
+
+@keyframes casa-beacon-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+@keyframes casa-sea-shimmer {
+  0%, 100% { opacity: 0.35; transform: translateX(-2px); }
+  50% { opacity: 0.85; transform: translateX(3px); }
+}
+
+@keyframes casa-tram-ride {
+  0% {
+    transform: translateX(-195px);
+  }
+  100% {
+    transform: translateX(620px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casa-energy-pulse,
+  .casa-rail-pulse,
+  .casa-skyline-title-energy,
+  .casa-beam-sweep,
+  .casa-beacon-core,
+  .casa-sea-wave,
+  .casa-tram-mover,
+  .casa-focus-surge {
+    animation: none !important;
+  }
+
+  .casa-tram-mover {
+    transform: translateX(64px);
   }
 }

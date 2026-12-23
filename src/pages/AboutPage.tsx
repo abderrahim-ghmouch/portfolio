@@ -61,52 +61,6 @@ function BrownRichText({
   );
 }
 
-function MetalPin({ className = '' }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute -top-2 left-1/2 z-20 h-3.5 w-3.5 -translate-x-1/2 rounded-full shadow-[0_3px_5px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.85)] ${className}`}
-      style={{
-        background:
-          'radial-gradient(circle at 35% 30%, #f8fafc 0%, #9ca3af 38%, #4b5563 78%, #1f2937 100%)',
-      }}
-    />
-  );
-}
-
-function HassanIIMosqueDrawing() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 110 64"
-      className="h-12 w-auto text-[#1c1c1f]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {/* Minaret */}
-      <path d="M51 50 V16 H59 V50" />
-      <path d="M52.5 16 V11 H57.5 V16" />
-      <path d="M55 11 V6" />
-      <circle cx="55" cy="5.5" r="1.2" fill="currentColor" stroke="none" />
-      {/* Minaret windows */}
-      <path d="M54 24 V28 M56 24 V28 M55 34 V38" />
-      {/* Main prayer hall roof & arches */}
-      <path d="M16 50 V34 L36 30 H51" />
-      <path d="M59 30 H74 L94 34 V50" />
-      <path d="M22 50 V42 C22 39 27 39 27 42 V50" />
-      <path d="M32 50 V41 C32 38 38 38 38 41 V50" />
-      <path d="M72 50 V41 C72 38 78 38 78 41 V50" />
-      <path d="M83 50 V42 C83 39 88 39 88 42 V50" />
-      {/* Base & Atlantic wave */}
-      <path d="M8 50 H102" />
-      <path d="M12 56 Q 26 53 40 56 T 68 56 T 98 56" strokeOpacity={0.55} />
-    </svg>
-  );
-}
-
 export function AboutPage() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const noteRef = useRef<HTMLElement | null>(null);
@@ -447,44 +401,6 @@ export function AboutPage() {
                 </dl>
               </div>
             </motion.aside>
-
-            {/* Red string connecting sticky note to Casablanca Hassan II Mosque card */}
-            <div className="relative flex flex-col items-center pt-5 md:items-end md:pr-4">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 80 42"
-                className="pointer-events-none absolute -top-1 left-1/2 h-11 w-20 -translate-x-1/2 overflow-visible md:left-auto md:right-8 md:translate-x-0"
-              >
-                <path
-                  d="M 38 0 Q 48 22 40 38"
-                  fill="none"
-                  stroke="#b3202a"
-                  strokeWidth={2.8}
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 38 0 Q 48 22 40 38"
-                  fill="none"
-                  stroke="#e3646d"
-                  strokeWidth={1}
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                  strokeOpacity={0.8}
-                />
-                <circle cx="38" cy="2" r="3.5" fill="#961922" stroke="#e3646d" strokeWidth="0.9" />
-              </svg>
-
-              <div className="relative z-10 inline-flex -rotate-[2.2deg] flex-col items-center rounded-sm border border-black/15 bg-[#f4f2ec] px-4 py-2 text-[#1c1c1f] shadow-[0_10px_22px_rgba(0,0,0,0.22)]">
-                <MetalPin />
-                <HassanIIMosqueDrawing />
-                <span
-                  className="mt-0.5 text-base font-semibold leading-none text-[#1c1c1f]"
-                  style={{ fontFamily: '"Caveat", cursive' }}
-                >
-                  Casablanca
-                </span>
-              </div>
-            </div>
           </div>
         </EntranceItem>
     </div>

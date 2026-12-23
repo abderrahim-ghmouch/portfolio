@@ -1,66 +1,66 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
-} from 'motion/react';
-import { Link } from 'react-router-dom';
-import { EntranceItem, getEntranceDelay } from '../components/Entrance';
-import { Mark } from '../components/Mark';
-import { profile } from '../data/profile';
-import { playPaperPeel, playPaperStick } from '../utils/paperSound';
+} from "motion/react";
+import { Link } from "react-router-dom";
+import { EntranceItem, getEntranceDelay } from "../components/Entrance";
+import { Mark } from "../components/Mark";
+import { profile } from "../data/profile";
+import { playPaperPeel, playPaperStick } from "../utils/paperSound";
 
-const HOME_MARK_COLOR = '#8A5A36';
+const HOME_MARK_COLOR = "#8A5A36";
 
 const PAPER_GRAIN =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
 
 const JS_INSIDER_LINES = [
   'typeof null === "object"',
-  '0.1 + 0.2 !== 0.3',
+  "0.1 + 0.2 !== 0.3",
   '[] + {} // "[object Object]"',
   'typeof NaN === "number"',
-  'null >= 0 // true',
+  "null >= 0 // true",
   '"" == false // true',
-  '[10, 2].sort() // [10, 2]',
-  'undefined + 1 // NaN',
+  "[10, 2].sort() // [10, 2]",
+  "undefined + 1 // NaN",
   'console.log("here 2")',
-  'Promise.resolve()',
-  '!![] // true',
+  "Promise.resolve()",
+  "!![] // true",
   'Boolean("false") // true',
 ];
 
 const STICKY_NOTES = [
   {
-    label: 'React',
-    bg: 'bg-[#cfe0f0]',
-    pos: 'md:top-6 md:-left-6',
-    tilt: '-rotate-[6deg]',
+    label: "React",
+    bg: "bg-[#cfe0f0]",
+    pos: "md:top-6 md:-left-6",
+    tilt: "-rotate-[6deg]",
   },
   {
-    label: 'NestJS',
-    bg: 'bg-[#f3e1c8]',
-    pos: 'md:bottom-20 md:-left-8',
-    tilt: 'rotate-[5deg]',
+    label: "NestJS",
+    bg: "bg-[#f3e1c8]",
+    pos: "md:bottom-20 md:-left-8",
+    tilt: "rotate-[5deg]",
   },
   {
-    label: 'YouCode',
-    bg: 'bg-[#f4f2ec]',
-    pos: 'md:top-20 md:-right-6',
-    tilt: 'rotate-[4deg]',
+    label: "YouCode",
+    bg: "bg-[#f4f2ec]",
+    pos: "md:top-20 md:-right-6",
+    tilt: "rotate-[4deg]",
   },
 ];
 
-function MetalPin({ className = '' }: { className?: string }) {
+function MetalPin({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={`pointer-events-none absolute z-20 h-4 w-4 rounded-full shadow-[0_3px_6px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.85)] ${className}`}
       style={{
         background:
-          'radial-gradient(circle at 35% 30%, #f8fafc 0%, #9ca3af 38%, #4b5563 78%, #1f2937 100%)',
+          "radial-gradient(circle at 35% 30%, #f8fafc 0%, #9ca3af 38%, #4b5563 78%, #1f2937 100%)",
       }}
     />
   );
@@ -70,11 +70,11 @@ function useCanDrag() {
   const [canDrag, setCanDrag] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+    const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     setCanDrag(mq.matches);
     const onChange = (event: MediaQueryListEvent) => setCanDrag(event.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   return canDrag;
@@ -106,12 +106,20 @@ export function HomePage() {
           total={total}
           className="font-display text-5xl font-medium tracking-tight text-fg sm:text-6xl md:text-[72px] lg:text-[86px] xl:text-[96px] md:leading-[1.03]"
         >
-          I build{' '}
-          <Mark variant="underline" color={HOME_MARK_COLOR} appearDelay={headlineDelay}>
+          I build{" "}
+          <Mark
+            variant="underline"
+            color={HOME_MARK_COLOR}
+            appearDelay={headlineDelay}
+          >
             web apps
-          </Mark>{' '}
-          that{' '}
-          <Mark variant="highlight" color={HOME_MARK_COLOR} appearDelay={headlineDelay}>
+          </Mark>{" "}
+          that{" "}
+          <Mark
+            variant="highlight"
+            color={HOME_MARK_COLOR}
+            appearDelay={headlineDelay}
+          >
             feel alive
           </Mark>
           .
@@ -179,11 +187,13 @@ export function HomePage() {
                 ? { x: dragX, y: dragY, rotate: swingRotate }
                 : { rotate: -2 }
             }
-            whileDrag={canDrag ? { scale: 1.03, cursor: 'grabbing' } : undefined}
+            whileDrag={
+              canDrag ? { scale: 1.03, cursor: "grabbing" } : undefined
+            }
             className={[
-              'relative z-10 w-[320px] rounded-sm border border-black/15 bg-[#f4f2ec] p-4 pb-6 text-[#1c1c1f] shadow-[0_20px_42px_rgba(0,0,0,0.3)] sm:w-[400px] lg:w-[450px]',
-              canDrag ? 'cursor-grab select-none' : '',
-            ].join(' ')}
+              "relative z-10 w-[320px] rounded-sm border border-black/15 bg-[#f4f2ec] p-4 pb-6 text-[#1c1c1f] shadow-[0_20px_42px_rgba(0,0,0,0.3)] sm:w-[400px] lg:w-[450px]",
+              canDrag ? "cursor-grab select-none" : "",
+            ].join(" ")}
           >
             <div
               aria-hidden="true"
@@ -201,7 +211,7 @@ export function HomePage() {
                   {[...JS_INSIDER_LINES, ...JS_INSIDER_LINES].map((line, i) => (
                     <span
                       key={`a-${i}`}
-                      className={i % 2 === 0 ? 'text-left' : 'text-right'}
+                      className={i % 2 === 0 ? "text-left" : "text-right"}
                     >
                       {line}
                     </span>
@@ -209,7 +219,7 @@ export function HomePage() {
                 </div>
               </div>
               <img
-                src={profile.home.avatar ?? '/avatar.png'}
+                src={profile.home.avatar ?? "/avatar.png"}
                 alt={profile.name}
                 draggable={false}
                 className="relative z-10 h-auto w-full object-contain"
@@ -235,14 +245,18 @@ export function HomePage() {
                 dragMomentum={false}
                 onDragStart={() => playPaperPeel()}
                 onDragEnd={() => playPaperStick()}
-                whileDrag={canDrag ? { scale: 1.06, cursor: 'grabbing', zIndex: 40 } : undefined}
+                whileDrag={
+                  canDrag
+                    ? { scale: 1.06, cursor: "grabbing", zIndex: 40 }
+                    : undefined
+                }
                 className={[
-                  'relative z-20 rounded-sm border border-black/12 px-5 py-3 text-[#1b2733] shadow-[0_10px_22px_rgba(0,0,0,0.22)] md:absolute',
+                  "relative z-20 rounded-sm border border-black/12 px-5 py-3 text-[#1b2733] shadow-[0_10px_22px_rgba(0,0,0,0.22)] md:absolute",
                   note.bg,
                   note.pos,
                   note.tilt,
-                  canDrag ? 'cursor-grab select-none' : '',
-                ].join(' ')}
+                  canDrag ? "cursor-grab select-none" : "",
+                ].join(" ")}
                 style={{ fontFamily: '"Caveat", cursive' }}
               >
                 <MetalPin className="-top-2 left-1/2 h-3 w-3 -translate-x-1/2" />

@@ -263,7 +263,7 @@ export function playMetalClink(): void {
       buzzCtx = new AudioCtx();
     }
     const ctx = buzzCtx;
-    if (ctx.state === 'suspended') {
+    if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
     }
 
@@ -277,13 +277,14 @@ export function playMetalClink(): void {
     const hitBuffer = ctx.createBuffer(1, hitLen, ctx.sampleRate);
     const hitData = hitBuffer.getChannelData(0);
     for (let i = 0; i < hitLen; i++) {
-      hitData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
+      hitData[i] =
+        (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
     }
     const hitSource = ctx.createBufferSource();
     hitSource.buffer = hitBuffer;
 
     const hitFilter = ctx.createBiquadFilter();
-    hitFilter.type = 'bandpass';
+    hitFilter.type = "bandpass";
     hitFilter.frequency.setValueAtTime(3400, start);
     hitFilter.Q.setValueAtTime(2.8, start);
 
@@ -307,9 +308,12 @@ export function playMetalClink(): void {
 
     for (const p of partials) {
       const osc = ctx.createOscillator();
-      osc.type = 'triangle';
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(p.freq, start);
-      osc.frequency.exponentialRampToValueAtTime(p.freq * 0.988, start + p.decay);
+      osc.frequency.exponentialRampToValueAtTime(
+        p.freq * 0.988,
+        start + p.decay,
+      );
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, start);

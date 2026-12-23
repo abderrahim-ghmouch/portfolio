@@ -8,16 +8,16 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-} from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link } from 'react-router-dom';
-import { CpuCircuit } from '../components/CpuCircuit';
-import { EntranceItem } from '../components/Entrance';
-import { MarkerText } from '../components/MarkerText';
-import { profile } from '../data/profile';
-import { playPaperStick } from '../utils/paperSound';
-import { playMetalClink } from '../utils/soundManager';
+} from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Link } from "react-router-dom";
+import { CpuCircuit } from "../components/CpuCircuit";
+import { EntranceItem } from "../components/Entrance";
+import { MarkerText } from "../components/MarkerText";
+import { profile } from "../data/profile";
+import { playPaperStick } from "../utils/paperSound";
+import { playMetalClink } from "../utils/soundManager";
 
 const StickyNote3D = lazy(() =>
   import("../components/StickyNote3D").then((m) => ({
@@ -111,7 +111,7 @@ function circuitPath(
       `L ${midX.toFixed(1)} ${(y2 - sy * chamfer).toFixed(1)}`,
       `L ${(midX + sx * chamfer).toFixed(1)} ${y2.toFixed(1)}`,
       `L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-    ].join(' ');
+    ].join(" ");
   }
 
   const midY = y1 + dy * 0.5;
@@ -122,7 +122,7 @@ function circuitPath(
     `L ${(x2 - sx * chamfer).toFixed(1)} ${midY.toFixed(1)}`,
     `L ${x2.toFixed(1)} ${(midY + sy * chamfer).toFixed(1)}`,
     `L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-  ].join(' ');
+  ].join(" ");
 }
 
 function RedString({
@@ -954,7 +954,7 @@ export function WorkPage() {
       </div>
 
       {/* Grabbed hand-held overlay rendered in portal so it escapes OnePage transform */}
-      {typeof document !== 'undefined' &&
+      {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
             {grabbed && grabbedStep && (
@@ -975,17 +975,27 @@ export function WorkPage() {
                   className="fixed inset-0 cursor-pointer bg-black/50 backdrop-blur-[5px]"
                 />
 
-                {grabbed.kind === 'card' ? (
+                {grabbed.kind === "card" ? (
                   <motion.div
                     initial={
                       prefersReducedMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.9, y: 18, rotate: grabbed.tilt * 1.4 }
+                        : {
+                            opacity: 0,
+                            scale: 0.9,
+                            y: 18,
+                            rotate: grabbed.tilt * 1.4,
+                          }
                     }
                     animate={
                       prefersReducedMotion
                         ? { opacity: 1 }
-                        : { opacity: 1, scale: 1, y: 0, rotate: grabbed.tilt * 0.45 }
+                        : {
+                            opacity: 1,
+                            scale: 1,
+                            y: 0,
+                            rotate: grabbed.tilt * 0.45,
+                          }
                     }
                     exit={
                       prefersReducedMotion
@@ -1020,12 +1030,22 @@ export function WorkPage() {
                     initial={
                       prefersReducedMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.9, y: 16, rotate: grabbed.tilt * 1.8 }
+                        : {
+                            opacity: 0,
+                            scale: 0.9,
+                            y: 16,
+                            rotate: grabbed.tilt * 1.8,
+                          }
                     }
                     animate={
                       prefersReducedMotion
                         ? { opacity: 1 }
-                        : { opacity: 1, scale: 1, y: 0, rotate: grabbed.tilt * 0.55 }
+                        : {
+                            opacity: 1,
+                            scale: 1,
+                            y: 0,
+                            rotate: grabbed.tilt * 0.55,
+                          }
                     }
                     exit={
                       prefersReducedMotion
@@ -1037,11 +1057,11 @@ export function WorkPage() {
                     }
                     onClick={closeGrabbed}
                     className={[
-                      'relative z-10 flex cursor-pointer flex-col items-center gap-4 rounded-md border p-7 shadow-[0_32px_80px_rgba(0,0,0,0.5)] sm:p-9',
+                      "relative z-10 flex cursor-pointer flex-col items-center gap-4 rounded-md border p-7 shadow-[0_32px_80px_rgba(0,0,0,0.5)] sm:p-9",
                       grabbedStep.logoDarkBg
-                        ? 'border-white/15 bg-[#15181D] text-white'
-                        : 'border-black/15 bg-[#f6f4ef] text-[#1c1c1f]',
-                    ].join(' ')}
+                        ? "border-white/15 bg-[#15181D] text-white"
+                        : "border-black/15 bg-[#f6f4ef] text-[#1c1c1f]",
+                    ].join(" ")}
                   >
                     <img
                       src={grabbedStep.logo}
@@ -1051,11 +1071,11 @@ export function WorkPage() {
                     {grabbedStep.logoDescription && (
                       <p
                         className={[
-                          'max-w-[300px] text-center text-sm leading-relaxed',
+                          "max-w-[300px] text-center text-sm leading-relaxed",
                           grabbedStep.logoDarkBg
-                            ? 'text-white/80'
-                            : 'text-[#4a5260]',
-                        ].join(' ')}
+                            ? "text-white/80"
+                            : "text-[#4a5260]",
+                        ].join(" ")}
                       >
                         {grabbedStep.logoDescription}
                       </p>
@@ -1067,11 +1087,11 @@ export function WorkPage() {
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         className={[
-                          'rounded-lg px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+                          "rounded-lg px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
                           grabbedStep.logoDarkBg
-                            ? 'bg-white text-[#15181D]'
-                            : 'bg-[#15181D] text-white',
-                        ].join(' ')}
+                            ? "bg-white text-[#15181D]"
+                            : "bg-[#15181D] text-white",
+                        ].join(" ")}
                       >
                         Visit {grabbedStep.place}
                       </a>
