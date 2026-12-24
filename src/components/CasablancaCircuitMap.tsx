@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 interface CasablancaCircuitMapProps {
   pulseKey: number;
   handshake: boolean;
+  isActive?: boolean;
 }
 
 const MOSQUE_TRACES = [
@@ -61,6 +62,7 @@ const LIGHTHOUSE_TRACES = [
 export function CasablancaCircuitMap({
   pulseKey,
   handshake,
+  isActive = true,
 }: CasablancaCircuitMapProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(true);
@@ -83,7 +85,7 @@ export function CasablancaCircuitMap({
   return (
     <figure
       ref={rootRef}
-      data-visible={inView || true ? 'true' : 'false'}
+      data-visible={isActive && inView ? 'true' : 'false'}
       data-handshake={handshake ? 'true' : 'false'}
       className="casa-skyline-wrap relative w-full"
     >
@@ -114,34 +116,6 @@ export function CasablancaCircuitMap({
             <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
           </linearGradient>
         </defs>
-
-        {/* CASABLANCA glowing circuit title with travelling energy pulse */}
-        <g aria-hidden="true">
-          <text
-            x="300"
-            y="54"
-            textAnchor="middle"
-            className="casa-skyline-title-base"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="38"
-            fontWeight="700"
-            letterSpacing="10"
-          >
-            CASABLANCA
-          </text>
-          <text
-            x="300"
-            y="54"
-            textAnchor="middle"
-            className="casa-skyline-title-energy"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="38"
-            fontWeight="700"
-            letterSpacing="10"
-          >
-            CASABLANCA
-          </text>
-        </g>
 
         {/* === EL HANK LIGHTHOUSE (Manara) — Sea beams === */}
         <g className="casa-manara-beams" transform="translate(535, 198)">

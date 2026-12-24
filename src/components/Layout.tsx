@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { JsWorkflowBg } from "./JsWorkflowBg";
 import { MuteButton } from "./MuteButton";
-import { PullCord } from "./PullCord";
 import { SideNav, type SectionId } from "./SideNav";
 
 interface LayoutProps {
@@ -20,7 +19,6 @@ export function Layout({
       <JsWorkflowBg />
       <div aria-hidden="true" className="paper-grain" />
       <div aria-hidden="true" className="lamp-glow" />
-      <PullCord />
       <SideNav
         activeSection={activeSection}
         onSelectSection={onSelectSection}

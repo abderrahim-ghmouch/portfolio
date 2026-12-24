@@ -76,6 +76,7 @@ export interface Profile {
     formspreeEndpoint: string;
     socials: {
       linkedin: string;
+      instagram: string;
       github: string;
     };
   };
@@ -276,6 +277,7 @@ export const profile: Profile = {
     formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
     socials: {
       linkedin: "https://www.linkedin.com/in/abderrahim-ghmouch-3a10aa228/",
+      instagram: "https://www.instagram.com/",
       github: "https://github.com/abderrahim-ghmouch",
     },
   },

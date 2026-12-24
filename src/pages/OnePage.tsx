@@ -264,7 +264,11 @@ export function OnePage({
           {renderSlide("projects", <ProjectsPage />, "max-w-[1720px]")}
           {renderSlide("about", <AboutPage />, "max-w-[1720px]")}
           {renderSlide("work", <WorkPage />, "max-w-[1760px]")}
-          {renderSlide("contact", <ContactPage />, "max-w-[1640px]")}
+          {renderSlide(
+            "contact",
+            <ContactPage isActive={activeSection === "contact"} />,
+            "max-w-[1640px]",
+          )}
         </div>
       </div>
 

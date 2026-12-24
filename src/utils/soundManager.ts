@@ -54,6 +54,23 @@ export function isSoundAllowed(): boolean {
   return true;
 }
 
+export function getAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext })
+      .webkitAudioContext;
+  if (!AudioCtx) return null;
+
+  if (!buzzCtx) {
+    buzzCtx = new AudioCtx();
+  }
+  if (buzzCtx.state === "suspended") {
+    buzzCtx.resume().catch(() => {});
+  }
+  return buzzCtx;
+}
+
 export function playNeonBuzz(): void {
   if (!isSoundAllowed()) return;
   if (!hasInteracted) return;

@@ -1,57 +1,23 @@
-import { Howl } from 'howler';
-import { isSoundAllowed } from './soundManager';
+import { getAudioContext, isSoundAllowed } from "./soundManager";
 
-function encodeWavBase64(samples: Float32Array, sampleRate: number): string {
-  const numSamples = samples.length;
-  const buffer = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(buffer);
+const SAMPLE_RATE = 22050;
 
-  const writeString = (offset: number, str: string) => {
-    for (let i = 0; i < str.length; i++) {
-      view.setUint8(offset + i, str.charCodeAt(i));
-    }
-  };
+let stickBuffer: AudioBuffer | null = null;
+let peelBuffer: AudioBuffer | null = null;
 
-  writeString(0, 'RIFF');
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeString(8, 'WAVE');
-  writeString(12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // mono
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeString(36, 'data');
-  view.setUint32(40, numSamples * 2, true);
-
-  let offset = 44;
-  for (let i = 0; i < numSamples; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    offset += 2;
-  }
-
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return `data:audio/wav;base64,${btoa(binary)}`;
-}
-
-function createStickSamples(sampleRate = 22050): Float32Array {
+function buildStickBuffer(ctx: AudioContext): AudioBuffer {
   const duration = 0.14;
-  const length = Math.floor(sampleRate * duration);
-  const out = new Float32Array(length);
+  const length = Math.floor(SAMPLE_RATE * duration);
+  const buffer = ctx.createBuffer(1, length, SAMPLE_RATE);
+  const out = buffer.getChannelData(0);
   let prev = 0;
 
   for (let i = 0; i < length; i++) {
-    const t = i / sampleRate;
+    const t = i / SAMPLE_RATE;
     // Soft paper slap transient + subtle adhesive press
     const slapEnv = Math.exp(-t * 58) * Math.min(1, t * 420);
-    const bodyEnv = Math.exp(-t * 28) * Math.sin(2 * Math.PI * (185 - t * 650) * t);
+    const bodyEnv =
+      Math.exp(-t * 28) * Math.sin(2 * Math.PI * (185 - t * 650) * t);
     const noise = Math.random() * 2 - 1;
     // Simple low-pass smoothing for warm paper feel
     const filtered = prev * 0.55 + noise * 0.45;
@@ -59,19 +25,22 @@ function createStickSamples(sampleRate = 22050): Float32Array {
     out[i] = filtered * slapEnv * 0.65 + bodyEnv * 0.35;
   }
 
-  return out;
+  return buffer;
 }
 
-function createPeelSamples(sampleRate = 22050): Float32Array {
+function buildPeelBuffer(ctx: AudioContext): AudioBuffer {
   const duration = 0.22;
-  const length = Math.floor(sampleRate * duration);
-  const out = new Float32Array(length);
+  const length = Math.floor(SAMPLE_RATE * duration);
+  const buffer = ctx.createBuffer(1, length, SAMPLE_RATE);
+  const out = buffer.getChannelData(0);
   let lp = 0;
 
   for (let i = 0; i < length; i++) {
-    const t = i / sampleRate;
+    const t = i / SAMPLE_RATE;
     const norm = t / duration;
-    const env = Math.sin(norm * Math.PI) * (0.45 + 0.55 * Math.exp(-Math.pow((norm - 0.35) * 4, 2)));
+    const env =
+      Math.sin(norm * Math.PI) *
+      (0.45 + 0.55 * Math.exp(-Math.pow((norm - 0.35) * 4, 2)));
     const white = Math.random() * 2 - 1;
     // High-band crinkle
     lp = lp * 0.72 + white * 0.28;
@@ -80,23 +49,30 @@ function createPeelSamples(sampleRate = 22050): Float32Array {
     out[i] = (hp * 0.42 + crackle * 0.35) * env;
   }
 
-  return out;
+  return buffer;
 }
 
-let stickHowl: Howl | null = null;
-let peelHowl: Howl | null = null;
+function playBuffer(buffer: AudioBuffer, ctx: AudioContext, volume: number) {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+
+  source.connect(gain);
+  gain.connect(ctx.destination);
+  source.start();
+}
 
 export function playPaperStick() {
   if (!isSoundAllowed()) return;
   try {
-    if (!stickHowl) {
-      stickHowl = new Howl({
-        src: [encodeWavBase64(createStickSamples(), 22050)],
-        format: ['wav'],
-        volume: 0.38,
-      });
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (!stickBuffer) {
+      stickBuffer = buildStickBuffer(ctx);
     }
-    stickHowl.play();
+    playBuffer(stickBuffer, ctx, 0.38);
   } catch {
     // Ignore audio errors if blocked
   }
@@ -105,14 +81,12 @@ export function playPaperStick() {
 export function playPaperPeel() {
   if (!isSoundAllowed()) return;
   try {
-    if (!peelHowl) {
-      peelHowl = new Howl({
-        src: [encodeWavBase64(createPeelSamples(), 22050)],
-        format: ['wav'],
-        volume: 0.28,
-      });
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (!peelBuffer) {
+      peelBuffer = buildPeelBuffer(ctx);
     }
-    peelHowl.play();
+    playBuffer(peelBuffer, ctx, 0.28);
   } catch {
     // Ignore audio errors if blocked
   }

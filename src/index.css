@@ -3200,3 +3200,11 @@ html {
     display: none;
   }
 }
+
+/* ── Pause CSS animations on off-screen pager slides ──────────────────── */
+.section-paused,
+.section-paused *,
+.section-paused *::before,
+.section-paused *::after {
+  animation-play-state: paused !important;
+}

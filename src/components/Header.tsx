@@ -251,11 +251,16 @@ export function Header({ name, title, flashKey }: HeaderProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let cachedW = 0;
+    let cachedH = 0;
+
     const sizeCanvas = () => {
       const rect = wrap.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = rect.width + PAD_X * 2;
       const ch = rect.height + PAD_Y * 2;
+      cachedW = cw;
+      cachedH = ch;
       canvas.width = Math.max(1, Math.round(cw * dpr));
       canvas.height = Math.max(1, Math.round(ch * dpr));
       canvas.style.width = `${cw}px`;
@@ -263,6 +268,12 @@ export function Header({ name, title, flashKey }: HeaderProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { cw, ch };
     };
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => sizeCanvas())
+        : null;
+    ro?.observe(wrap);
 
     const renderFrame = (now: number) => {
       const dt = Math.min(64, Math.max(0, now - (lastFrameRef.current || now)));
@@ -275,21 +286,13 @@ export function Header({ name, title, flashKey }: HeaderProps) {
         opacityRef.current = Math.max(0, opacityRef.current - dt / 260);
       }
 
-      const rect = wrap.getBoundingClientRect();
-      const cw = rect.width + PAD_X * 2;
-      const ch = rect.height + PAD_Y * 2;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (
-        canvas.width !== Math.round(cw * dpr) ||
-        canvas.height !== Math.round(ch * dpr)
-      ) {
-        sizeCanvas();
-      }
+      const cw = cachedW;
+      const ch = cachedH;
 
       ctx.clearRect(0, 0, cw, ch);
 
       const globalAlpha = opacityRef.current;
-      if (globalAlpha > 0.01) {
+      if (globalAlpha > 0.01 && !document.hidden) {
         if (boltsRef.current.length !== BOLT_COUNT) {
           boltsRef.current = Array.from({ length: BOLT_COUNT }, (_, i) => {
             const b = buildCircuitBolt(cw, ch);
@@ -355,6 +358,10 @@ export function Header({ name, title, flashKey }: HeaderProps) {
         rafRef.current = requestAnimationFrame(renderFrame);
       }
     }
+
+    return () => {
+      ro?.disconnect();
+    };
   }, [lit, burstCount]);
 
   useEffect(() => {

@@ -146,7 +146,7 @@ export function StickyNote3D({
 
     const noteW = 4.2;
     const noteH = 3.15;
-    const geometry = new THREE.PlaneGeometry(noteW, noteH, 22, 18);
+    const geometry = new THREE.PlaneGeometry(noteW, noteH, 14, 12);
     const pos = geometry.attributes.position as THREE.BufferAttribute;
     const baseZ = new Float32Array(pos.count);
 
@@ -187,9 +187,14 @@ export function StickyNote3D({
     ).matches;
 
     let rafId = 0;
+    let disposed = false;
     const startTime = performance.now();
 
     const render = (now: number) => {
+      if (disposed || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const elapsed = (now - startTime) * 0.001;
 
       if (!prefersReducedMotion) {
@@ -216,6 +221,17 @@ export function StickyNote3D({
       }
     };
 
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!disposed && !rafId && !prefersReducedMotion) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
     const handleMove = (event: MouseEvent) => {
       const rect = host.getBoundingClientRect();
       pointerRef.current.x =
@@ -234,12 +250,15 @@ export function StickyNote3D({
 
     host.addEventListener('mousemove', handleMove);
     window.addEventListener('resize', handleResize);
+    document.addEventListener('visibilitychange', handleVisibility);
     rafId = requestAnimationFrame(render);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
       host.removeEventListener('mousemove', handleMove);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibility);
       texture.dispose();
       geometry.dispose();
       material.dispose();

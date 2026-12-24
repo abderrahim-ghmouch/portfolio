@@ -199,6 +199,8 @@ export function ProjectsPage() {
                           <img
                             src={entry.image}
                             alt={entry.title}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (
